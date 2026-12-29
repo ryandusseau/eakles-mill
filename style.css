@@ -1,0 +1,92 @@
+/* The old typeface draws 1 like I and blurs fractions, so figures come from a plainer one. */
+@font-face{font-family:Figures;src:local("Georgia"),local("Times New Roman");unicode-range:U+24,U+30-39,U+A2,U+BC-BE,U+215B-215E}
+:root{--cover:#4a3228;--paper:#ebe4cf;--ink:#2a1d15;--faded:#6d5a49;--blue:#9db0b5;--red:#99382f;--mark:#d8a93655;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--cover:#17100d;--paper:#2b241d;--ink:#eee3ca;--faded:#bba98f;--blue:#4d626a;--red:#d0776a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cover);color:var(--ink);font:18px/1.55 Figures,"IM Fell English",Georgia,serif;padding:16px}
+.wrap{max-width:1160px;margin:auto;background:var(--paper);padding:20px clamp(14px,3vw,40px) 28px}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+main:focus{outline:none}
+.title{display:block;font:400 clamp(2.6rem,8vw,4.2rem)/1.15 "Pinyon Script","Edwardian Script ITC","Palace Script MT",Georgia,serif;text-align:center;text-decoration:none}
+nav[aria-label=Main]{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;border-block:3px double var(--red);padding:8px 0;margin:8px 0 22px}
+nav[aria-label=Main] a{text-decoration:none;padding:3px 2px;border-bottom:2px solid transparent}
+nav[aria-label=Main] a[aria-current]{border-color:var(--ink)}
+h1,h2,h3{font-weight:400;line-height:1.25;text-wrap:balance}
+h1{font-size:1.9rem;margin:0 0 6px}
+h2{font-size:1.4rem;margin:30px 0 8px}
+h3{font-size:1.15rem;margin:0 0 2px}
+p{margin:0 0 12px;max-width:68ch}
+.soft{color:var(--faded)}
+.plainbtn{border:1px solid var(--ink);padding:5px 14px}
+.plainbtn:hover{background:var(--mark)}
+footer{margin-top:40px;border-top:3px double var(--red);padding-top:12px;color:var(--faded);font-size:.95rem}
+footer p{margin-bottom:4px}
+
+/* page list */
+.pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;list-style:none;padding:0;margin:12px 0}
+.pages a{display:block;text-decoration:none}
+.pages .thumb{display:block;height:130px;background-size:cover;background-position:top;border:1px solid var(--blue)}
+.pages a:hover .thumb{border-color:var(--red)}
+.pages span{display:block}
+
+/* reading view */
+.bar{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:flex;gap:2px}
+.seg button{padding:4px 12px;border-bottom:2px solid transparent}
+.seg button[aria-pressed=true]{border-color:var(--ink)}
+.reader{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.reader[data-view=read],.reader[data-view=scan]{grid-template-columns:minmax(0,700px);justify-content:center}
+[data-view=read]>.scan,[data-view=scan]>.read{display:none}
+.scan{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;border:1px solid var(--blue)}
+[data-view=scan]>.scan{position:static;max-height:none}
+.scan .img{position:relative}
+.scan img{display:block;width:100%;height:auto;cursor:pointer}
+.hl{position:absolute;left:0;width:100%;background:var(--mark);outline:2px solid var(--red);outline-offset:-2px;pointer-events:none}
+.head{text-align:center;font-style:italic;font-size:1.25rem;margin:0 auto 6px}
+.e{border-bottom:1px solid var(--blue)}
+.e.on{background:var(--mark)}
+.e .top{display:grid;grid-template-columns:3.4em 1fr auto;gap:10px;width:100%;text-align:left;padding:9px 6px 0 0;align-items:baseline}
+.e .top .d{color:var(--faded);border-right:3px double var(--red)}
+.e .top b{font-weight:400;font-size:1.2rem}
+.e .m,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.e .say{margin:0;padding:0 6px 9px calc(3.4em + 10px)}
+.more{padding:0 6px 12px calc(3.4em + 10px);font-size:1rem}
+.more .own{white-space:pre-line;font-style:italic;border-left:3px double var(--red);padding-left:12px;margin:0 0 10px}
+.more ul{margin:0 0 8px;padding-left:1.1em}
+.w{padding:0;border-bottom:1px dotted var(--red)}
+.w:hover{background:var(--mark)}
+.note{border-top:3px double var(--red);margin-top:26px;padding-top:12px}
+
+/* lists and tables */
+.find{border-bottom:1px solid var(--blue);padding:12px 0}
+.find p{margin-bottom:6px}
+.refs{display:flex;flex-wrap:wrap;gap:2px 14px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:820px;margin:6px 0 18px}
+th,td{padding:5px 12px 5px 0;text-align:left;border-bottom:1px solid var(--blue);vertical-align:baseline;font-weight:400}
+thead th{color:var(--faded);border-bottom:3px double var(--red)}
+.pick{display:flex;flex-wrap:wrap;gap:10px 20px;margin:12px 0 18px}
+select,input[type=text],input[type=search]{background:transparent;border:1px solid var(--faded);padding:5px 8px;max-width:100%}
+select option{color:#2a1d15;background:#ebe4cf}
+.names{columns:260px;column-gap:28px;list-style:none;padding:0}
+.names li{break-inside:avoid;padding:2px 0}
+.when{color:var(--faded);display:block}
+
+/* handwriting crop */
+.crop{position:relative;overflow:hidden;width:100%;max-width:820px;border:1px solid var(--blue);margin:8px 0 14px}
+.crop img{position:absolute;left:0;top:0;width:100%;height:auto}
+
+dialog{background:var(--paper);color:var(--ink);border:3px double var(--red);padding:20px 24px;max-width:min(480px,calc(100vw - 32px))}
+dialog::backdrop{background:#0007}
+#cardClose{border:1px solid var(--ink);padding:4px 14px;margin-top:6px}
+
+@media(max-width:760px){
+body{padding:0}
+.reader{grid-template-columns:minmax(0,1fr)!important}
+.reader[data-view=both] .scan{position:static;max-height:60vh;order:-1}
+.e .top{grid-template-columns:2.9em 1fr auto}
+.e .say,.more{padding-left:calc(2.9em + 10px)}
+}
