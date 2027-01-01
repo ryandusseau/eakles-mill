@@ -45,14 +45,16 @@ function viewerShell(book) {
 ' </button>' +
 '</div></div>' +
 '<div class="vfoot"><nav class="controls" aria-label="Book controls">' +
+'<button data-need id="first" class="arrow" title="First page" aria-label="Skip to front of book">«</button>' +
 '<button data-need id="prev" class="arrow" title="Previous page" aria-label="Previous page">‹</button>' +
 '<input data-need id="scrub" type="range" min="0" value="0" aria-label="Go to page">' +
 '<button data-need id="next" class="arrow" title="Next page" aria-label="Next page">›</button>' +
+'<button data-need id="last" class="arrow" title="Last page" aria-label="Skip to back of book">»</button>' +
 '<form data-need id="goto" style="white-space:nowrap"><label>Page <input id="pageInput" type="number" min="0" step="1" value="0" aria-label="Page number"></label> <span id="total"></span></form>' +
 '<details class="jump" data-need id="contents"><summary>Contents ▴</summary><div class="menu" id="menu"></div></details>' +
 '<button id="closeBook" hidden>Close book</button>' +
 '</nav>' +
-'<p class="help">Use the page edges, arrow keys, or swipe to turn pages. Select an entry on either side to highlight it.</p>' +
+'<p class="help">Use the page edges, arrow keys, Home and End, or swipe to turn pages. Select an entry on either side to highlight it.</p>' +
 '</div></div>' +
 '<div id="zoomOverlay" class="zoom-overlay" role="dialog" aria-modal="true" aria-label="Enlarged ledger scan" title="Click beside the scan or press Esc to return" hidden>' +
 ' <div id="zoomPanel" class="zoom-panel" tabindex="0"></div>' +
@@ -349,8 +351,7 @@ function entryHTML(e, seen) {
   const who = e.pid ? '<button class="w who" data-person="' + e.pid + '">' + showName(e) + '</button>' : '<span class="who">' + showName(e) + '</span>';
   const sentence = entrySentence(e);
   const fallback = sentence.found ? '' : who;
-  const amount = e.amount != null ? money(e.amount) : '';
-  const meta = day || fallback || amount ? '<div class="meta"><span class="day">' + esc(day) + '</span>' + fallback + '<span class="amt">' + amount + '</span></div>' : '';
+  const meta = day || fallback ? '<div class="meta"><span class="day">' + esc(day) + '</span>' + fallback + '</div>' : '';
   return '<div class="entry" data-entry="' + esc(e.id) + '" role="button" tabindex="0" aria-pressed="false">' +
     meta +
     '<p class="say">' + sentence.html + '</p>' +
@@ -527,8 +528,8 @@ function update() {
   $('closeBook').hidden = !V.opened;
   $('edgePrev').hidden = !V.opened || V.current === 0;
   $('edgeNext').hidden = !V.opened || V.current >= n - 1;
-  $('prev').disabled = V.current === 0;
-  $('next').disabled = V.current >= n - 1;
+  $('first').disabled = $('prev').disabled = V.current === 0;
+  $('last').disabled = $('next').disabled = V.current >= n - 1;
   $('scrub').value = V.current; $('pageInput').value = V.current;
   fitViewer();
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
@@ -746,6 +747,8 @@ function setupViewer() {
   $('closeBook').addEventListener('click', closeBook);
   $('next').onclick = $('edgeNext').onclick = vnext;
   $('prev').onclick = $('edgePrev').onclick = vprev;
+  $('first').onclick = () => go(0);
+  $('last').onclick = () => go(V.vb.list.length - 1);
   $('scrub').min = $('pageInput').min = 0;
   $('scrub').max = $('pageInput').max = V.vb.list.length - 1;
   $('total').textContent = 'of ' + (V.vb.list.length - 1);
@@ -885,6 +888,11 @@ document.addEventListener('keydown', e => {
   if (e.target.matches('input,select,textarea')) return;
   if (e.key === 'ArrowRight') { e.preventDefault(); vnext(); }
   if (e.key === 'ArrowLeft') { e.preventDefault(); vprev(); }
+  if (e.key === 'Home' || e.key === 'End') {
+    if (e.target.closest('#sharedScroll')) return;
+    e.preventDefault();
+    go(e.key === 'Home' ? 0 : V.vb.list.length - 1);
+  }
   if (e.key === 'Escape') $('contents').removeAttribute('open');
 }, true);
 document.addEventListener('click', e => {
