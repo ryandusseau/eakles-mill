@@ -81,7 +81,7 @@ body{padding:0}
 }
 
 /* Definitions */
-.definitions-list table.definitions-table{width:100%;max-width:none;table-layout:fixed;border-collapse:collapse;margin:14px 0 18px;font-size:17px;line-height:1.45}
+.definitions-list table.definitions-table{width:100%;max-width:none;table-layout:fixed;border-collapse:collapse;margin:8px 0 12px;font-size:17px;line-height:1.45}
 .definitions-table thead{background:rgba(157,176,176,.2)}
 .definitions-table th,.definitions-table td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--blue);overflow-wrap:anywhere}
 .definitions-table thead th{color:var(--ink);font-weight:700;border-bottom:3px double var(--red)}
@@ -91,7 +91,7 @@ body{padding:0}
 .definitions-table tbody tr.definition-row.alt{background:rgba(157,176,176,.09)}
 .definitions-table tbody tr.definition-group th{background:rgba(153,56,47,.10);color:var(--ink);font-weight:700;border-bottom:3px double var(--red);padding:0}
 .definitions-table tbody tr.definition-group[hidden]{display:none}
-.definition-group-toggle{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 16px;text-align:left;background:transparent;color:var(--ink);font-weight:700}
+.definition-group-toggle{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:10px 16px;text-align:left;background:transparent;color:var(--ink);font-weight:700}
 .definition-group-toggle:hover{background:rgba(157,176,176,.2)}
 .definition-group-toggle[aria-expanded=true]{background:rgba(157,176,176,.23)}
 .definition-group-toggle:focus-visible{outline-offset:-3px}
@@ -119,6 +119,7 @@ body{padding:0}
 .definitions-table .definition-mobile-label{display:block;font-weight:700;color:var(--ink)}
 }
 .definitions-search,.people-search,.finds-search{margin:16px 0 4px}
+.definitions-list .definitions-search{margin-top:8px}
 .definitions-search label,.people-search label,.finds-search label{display:block;font-size:16px;font-weight:700;margin-bottom:5px}
 .definitions-search-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
 #definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch{width:100%;max-width:440px;min-height:42px;padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--faded);border-radius:3px;font-size:16px}
@@ -133,7 +134,7 @@ body{padding:0}
 .definitions-list p.definitions-empty{max-width:none;margin:14px 0;padding:24px 14px;text-align:center;border-block:1px solid var(--blue);color:var(--faded)}
 #definitionsEmpty[hidden]{display:none}
 @media(max-width:760px){#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch{max-width:none}}
-.definitions-list{margin-top:18px}
+.definitions-list{margin-top:8px}
 .reading-guide{width:100%;max-width:740px;margin:48px auto 0;padding-top:32px;border-top:3px double var(--red)}
 .reading-guide>h2{margin-top:0;text-align:center}
 .reading-guide>p{max-width:68ch;margin-left:auto;margin-right:auto;text-align:left;text-wrap:pretty}
