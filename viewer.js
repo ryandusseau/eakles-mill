@@ -1,9 +1,9 @@
 'use strict';
 // ---------- flip-book viewer ----------
 // One spread per ledger page: plain-English entries on the left, the scan on the right.
-// Spread 0 of each book is its front endpapers (or, where a book has none, its inside front cover).
+// A cover or loose sheet scanned as one object is shown whole, with its two halves side by side.
 const VIEWER_BOOKS = {
-  emmd01: { endL: 'emmd01_002-L', endR: 'emmd01_002-R', endLabel: 'Front endpapers' },
+  emmd01: { endL: 'emmd01_002-L', endR: 'emmd01_002-R', endLabel: 'Front endpapers', backL: 'emmd01_283-L', backR: 'emmd01_283-R', backLabel: 'Back endpapers' },
   emmd02: { endL: 'emmd02_002-L', endR: 'emmd02_002-R', endLabel: 'Inside front cover and flyleaf' }
 };
 const viewerBooks = {};
@@ -15,14 +15,40 @@ function viewerBook(book) {
   // Pages scanned before the endpapers (the outside of the front cover) come first, then the endpaper spread.
   const endAt = ends.length ? Math.min(...ends.map(k => all.findIndex(p => p.key === k))) : 0;
   const before = all.slice(0, endAt), after = all.slice(endAt).filter(p => !ends.includes(p.key));
-  const list = [...before, { endpaper: true, keys: ends, label: ends.length ? (cfg.endLabel || 'Inside front cover') : 'Inside front cover' }, ...after];
+  const raw = [...before, { endpaper: true, keys: ends, label: ends.length ? (cfg.endLabel || 'Inside front cover') : 'Inside front cover' }, ...after];
+  const list = [];
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i];
+    if (!p.endpaper && isWholeImage(p.image) && p.side === 'L' && raw[i + 1] && raw[i + 1].image === p.image && raw[i + 1].side === 'R') {
+      const right = raw[i + 1];
+      list.push({ ...p, whole: true, keys: [p.key, right.key], right, list: p.list.concat(right.list), flags: [].concat(p.flags || [], right.flags || []) });
+      i++;
+      continue;
+    }
+    list.push(p);
+  }
+  const back = [cfg.backL, cfg.backR].filter(k => all.some(p => p.key === k));
+  if (back.length === 2) {
+    const at = list.findIndex(p => p.key === back[0]);
+    if (at >= 0 && list[at + 1] && list[at + 1].key === back[1]) {
+      list.splice(at, 2, { endpaper: true, keys: back, label: cfg.backLabel || 'Back endpapers', key: back[0] });
+    }
+  }
   const months = [];
   list.forEach((p, i) => {
     if (p.endpaper) return;
     const label = monthName(p.month) || 'Undated pages';
     if (!months.length || months[months.length - 1].label !== label) months.push({ label, start: i });
   });
-  return viewerBooks[book] = { book, list, months, ends };
+  const last = pages.filter(p => p.book === book).reduce((n, p) => Math.max(n, folioOf(p) || 0), 0);
+  return viewerBooks[book] = { book, list, months, ends, lastFolio: last };
+}
+function spreadMark(item) {
+  if (!item) return '';
+  if (item.endpaper) return item.label;
+  const folio = folioOf(item);
+  if (folio == null) return pageLabel(item);
+  return item.key === 'emmd01_027-L' ? '46 (?)' : String(folio);
 }
 const scanSrc = key => 'img/' + key + '.jpg';
 const coverSrc = book => 'img/' + book + '_cover_small.jpg';
@@ -107,7 +133,7 @@ function routePage(key, eid) {
   const p = pages.find(x => x.key === key);
   if (!p) return viewMissing();
   const vb = viewerBook(p.book);
-  const index = vb.ends.includes(key) ? 0 : vb.list.indexOf(p);
+  const index = vb.list.findIndex(item => item.key === key || (item.keys && item.keys.includes(key)));
   let id = null;
   if (eid) {
     const e = p.list.find(x => x.id === eid);
@@ -137,19 +163,28 @@ function imgTag(key, alt) {
   const src = scanSrc(key);
   return '<img draggable="false" src="' + src + '" data-src="' + src + '" alt="' + esc(alt) + '">';
 }
-function regions(p) {
+function regions(p, half) {
   const H = L.dims[p.image][1];
+  const side = half ? ' half-' + half.toLowerCase() : '';
   return p.list.map(e => {
     const top = e.box[1] / H * 100, h = Math.min(e.box[3], H - e.box[1]) / H * 100;
-    return '<div class="region" data-entry="' + esc(e.id) + '" style="top:' + top.toFixed(3) + '%;height:' + h.toFixed(3) + '%"></div>';
+    return '<div class="region' + side + '" data-entry="' + esc(e.id) + '" style="top:' + top.toFixed(3) + '%;height:' + h.toFixed(3) + '%"></div>';
   }).join('');
 }
 function scanHTML(p, side) {
+  if (p.whole) {
+    const halves = p.keys.map(k => {
+      const half = k.endsWith('-R') ? 'R' : 'L';
+      const list = p.list.filter(e => e.page && e.page.key === k);
+      return '<div class="scan-half">' + imgTag(k, 'Original scan of ' + k) + '</div>' + regions({ image: p.image, list }, half);
+    }).join('');
+    return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap joined">' + halves + '</div></div></div>';
+  }
   return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(p.key, 'Original scan of ' + p.key) + regions(p) + '</div></div></div>';
 }
 function endScan(key, side) {
   if (!key) return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap" style="height:100%;background:#e3dac3"></div></div></div>';
-  return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(key, 'Inside front of the book, ' + side + ' side') + '</div></div></div>';
+  return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(key, 'Endpaper, ' + side + ' side') + '</div></div></div>';
 }
 // Locate the entry's own person in the plain-language sentence.
 const NAME_TITLES = new Set(['dr','doctor','doc','mr','mrs','miss','ms','widow','wid','rev','capt','col','sir','the','old','young']);
@@ -372,9 +407,10 @@ function pageHTML(i, side) {
   if (side === 'right') return scanHTML(p, 'right');
   const seen = new Set();
   const label = [monthName(p.month), pageLabel(p)].filter(Boolean).join(' · ');
+  const folio = folioOf(p);
   return '<div class="page left"><div class="chapter">' + esc(label) + '</div><div class="text-scroll">' +
     (p.list.length ? p.list.map(e => entryHTML(e, seen)).join('') : '<p class="blank">No entries on this page.</p>') +
-    pageNotes(p) + '</div><div class="num">' + i + '</div></div>';
+    pageNotes(p) + '</div><div class="num">' + esc(folio == null ? pageLabel(p) : (p.key === 'emmd01_027-L' ? '46 (?)' : String(folio))) + '</div></div>';
 }
 
 const nearbyScans = new Map();
@@ -415,7 +451,7 @@ function loadNearby() {
   const want = new Set();
   for (let i = V.current - 2; i <= V.current + 2; i++) {
     const p = V.vb.list[i]; if (!p) continue;
-    if (p.endpaper) p.keys.forEach(k => { if (k) want.add(scanSrc(k)); }); else want.add(scanSrc(p.key));
+    if (p.endpaper || p.whole) p.keys.forEach(k => { if (k) want.add(scanSrc(k)); }); else want.add(scanSrc(p.key));
   }
   V.bookEl.querySelectorAll('.scan-page img').forEach(im => {
     const s = im.getAttribute('src') || im.dataset.src;
@@ -428,7 +464,7 @@ function loadNearby() {
 function spreadScanSrcs(index) {
   const p = V.vb.list[index];
   if (!p) return [];
-  if (p.endpaper) return p.keys.filter(Boolean).map(scanSrc);
+  if (p.endpaper || p.whole) return p.keys.filter(Boolean).map(scanSrc);
   return [scanSrc(p.key)];
 }
 function decodeScan(src) {
@@ -477,15 +513,17 @@ function syncScroll() {
     }, { passive: true });
   }
   link(a, b); link(b, a);
-  const scanImg = b.querySelector('img');
+  const scanImgs = [...b.querySelectorAll('img')];
   const onScanLoad = () => {
     if (scrollBook && scrollBook.a === a && a.isConnected) {
       if (!V || !V.selected || !revealSelection()) set(ratio);
     }
     paint();
   };
-  scanImg.addEventListener('load', onScanLoad);
-  if (scanImg.complete && scanImg.naturalWidth) onScanLoad();
+  scanImgs.forEach(scanImg => {
+    scanImg.addEventListener('load', onScanLoad);
+    if (scanImg.complete && scanImg.naturalWidth) onScanLoad();
+  });
   scrollBook = { a, b, set, setBoth, paint, get: () => ratio };
   paint();
 }
@@ -537,7 +575,12 @@ function update() {
   $('edgeNext').hidden = !V.opened || V.current >= n - 1;
   $('first').disabled = $('prev').disabled = V.current === 0;
   $('last').disabled = $('next').disabled = V.current >= n - 1;
-  $('scrub').value = V.current; $('pageInput').value = V.current;
+  const item = V.vb.list[V.current];
+  const folio = item && !item.endpaper ? folioOf(item) : null;
+  $('scrub').value = V.current;
+  $('pageInput').value = folio == null ? '' : String(folio);
+  $('pageInput').placeholder = folio == null ? spreadMark(item) : '';
+  $('total').textContent = 'of ' + V.vb.lastFolio;
   fitViewer();
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
 }
@@ -641,12 +684,12 @@ function buildMenu() {
       menu.append(b);
     });
   };
-  add('Months', [{ label: V.vb.list[0].label, i: 0 }, ...V.vb.months.map(m => ({ label: m.label, i: m.start }))]);
+  add('Months', [{ label: spreadMark(V.vb.list[0]), i: 0, note: spreadMark(V.vb.list[0]) }, ...V.vb.months.map(m => ({ label: m.label, i: m.start, note: spreadMark(V.vb.list[m.start]) }))]);
   const finds = L.finds.filter(f => f.entries.some(k => byId[k] && byId[k].page.book === V.book));
   add('Curious finds', finds.map(f => {
     const k = f.entries.find(k => byId[k] && byId[k].page.book === V.book);
     const e = byId[k], p = e.page;
-    const i = V.vb.ends.includes(p.key) ? 0 : V.vb.list.indexOf(p);
+    const i = V.vb.list.findIndex(item => item.key === p.key || (item.keys && item.keys.includes(p.key)));
     return { label: f.title, i, eid: e.id, note: monthName(p.month) || pageLabel(p) };
   }).filter(x => x.i >= 0));
 }
@@ -766,11 +809,21 @@ function setupViewer() {
   $('prev').onclick = $('edgePrev').onclick = vprev;
   $('first').onclick = () => go(0);
   $('last').onclick = () => go(V.vb.list.length - 1);
-  $('scrub').min = $('pageInput').min = 0;
-  $('scrub').max = $('pageInput').max = V.vb.list.length - 1;
-  $('total').textContent = 'of ' + (V.vb.list.length - 1);
+  $('scrub').min = 0;
+  $('scrub').max = V.vb.list.length - 1;
+  $('pageInput').min = 1;
+  $('pageInput').max = V.vb.lastFolio;
+  $('total').textContent = 'of ' + V.vb.lastFolio;
   $('scrub').addEventListener('change', e => go(+e.target.value));
-  $('goto').addEventListener('submit', e => { e.preventDefault(); const v = +$('pageInput').value; if (Number.isFinite(v) && v >= 0) go(v); $('pageInput').blur(); });
+  $('goto').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = +$('pageInput').value;
+    if (Number.isFinite(v) && v >= 1) {
+      const at = V.vb.list.findIndex(item => !item.endpaper && folioOf(item) === v);
+      if (at >= 0) go(at);
+    }
+    $('pageInput').blur();
+  });
   $('pageInput').addEventListener('change', () => $('goto').requestSubmit());
 
   let start = null, swiped = false;
@@ -834,12 +887,13 @@ function setupViewer() {
       }
     };
     positionZoom();
-    const zoomImage = clone.querySelector('img');
-    if (zoomImage && (!zoomImage.complete || !zoomImage.naturalWidth)) {
-      zoomImage.addEventListener('load', () => {
-        if (!overlay.hidden && clone.isConnected) positionZoom();
-      }, { once: true });
-    }
+    clone.querySelectorAll('img').forEach(zoomImage => {
+      if (!zoomImage.complete || !zoomImage.naturalWidth) {
+        zoomImage.addEventListener('load', () => {
+          if (!overlay.hidden && clone.isConnected) positionZoom();
+        }, { once: true });
+      }
+    });
     panel.focus({ preventScroll: true });
   });
   const overlay = $('zoomOverlay');
