@@ -83,7 +83,7 @@ function viewViewer(book, index, eid, open) {
   fitViewer();
   if (open) openAt(index, false); else showClosed(vb.list.findIndex(p => p.endpaper));
   fitViewer();
-  document.title = BOOKS[book].name + ' | Eakles Mill';
+  document.title = BOOKS[book].name + ' | Eakle\'s Mill';
 }
 function leaveViewer() {
   if (!V) return;
