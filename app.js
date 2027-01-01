@@ -436,13 +436,23 @@ function definitionRow(g) {
 function definitionGroupId(type) {
   return 'definitions-group-' + slug(type);
 }
-function viewDefinitions() {
+const DEFINITION_TYPE_BY_SLUG = Object.fromEntries(DEFINITION_TYPES.map(type => [slug(type), type]));
+let definitionsState = { query: '' };
+function definitionTypeFromHash(part) {
+  if (!part || part === 'all') return 'all';
+  return DEFINITION_TYPE_BY_SLUG[part] || 'all';
+}
+function definitionTypeHash(type) {
+  return type === 'all' ? '#/definitions' : '#/definitions/' + slug(type);
+}
+function viewDefinitions(part) {
+  const selectedType = definitionTypeFromHash(part);
   const grouped = DEFINITION_TYPES.map(type => ({ type, items: L.glossary.filter(g => definitionType(g) === type) })).filter(g => g.items.length);
   const body = grouped.map(group => {
     const id = definitionGroupId(group.type);
     return `<tr role="row" class="definition-group" id="${id}" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3"><button type="button" class="definition-group-toggle" aria-expanded="false" aria-controls="${id}"><span class="definition-chevron" aria-hidden="true"></span><span class="definition-group-title">${esc(group.type)}</span><span class="definition-group-count">${group.items.length}</span></button></th></tr>${group.items.map(definitionRow).join('')}`;
   }).join('');
-  const chips = [`<button type="button" class="definitions-chip" data-type="all" aria-pressed="true">All <span>${L.glossary.length}</span></button>`, ...grouped.map(group => `<button type="button" class="definitions-chip" data-type="${esc(group.type)}" aria-pressed="false">${esc(group.type)} <span>${group.items.length}</span></button>`)].join('');
+  const chips = [`<button type="button" class="definitions-chip" data-type="all" aria-pressed="${selectedType === 'all'}">All <span>${L.glossary.length}</span></button>`, ...grouped.map(group => `<button type="button" class="definitions-chip" data-type="${esc(group.type)}" aria-pressed="${selectedType === group.type}">${esc(group.type)} <span>${group.items.length}</span></button>`)].join('');
   main.innerHTML = `<h1>Definitions</h1><section class="definitions-list" aria-label="Definitions">
 <div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div>
 <div class="definitions-types" role="group" aria-label="Definition types">${chips}</div>
@@ -450,16 +460,18 @@ function viewDefinitions() {
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Term</th><th scope="col" role="columnheader">Definition</th><th scope="col" role="columnheader">Notes and sources</th></tr></thead>
 <tbody role="rowgroup">${body}</tbody>
 </table><p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search or type. Try another word or type.</p></section>`;
-  setupDefinitionsSearch();
+  setupDefinitionsSearch(selectedType);
 }
-function setupDefinitionsSearch() {
+function setupDefinitionsSearch(selectedType) {
   const input = $('definitionsSearch');
   const chips = [...document.querySelectorAll('.definitions-chip')];
   const rows = [...document.querySelectorAll('#definitionsTable tbody tr.definition-row')];
   const groups = [...document.querySelectorAll('#definitionsTable tbody tr.definition-group')];
   const expanded = new Set();
-  let type = 'all';
+  let type = selectedType || 'all';
   let searching = false;
+  input.value = definitionsState.query;
+  if (type !== 'all' && !definitionsState.query) expanded.add(type);
   function apply() {
     const query = input.value.trim().toLowerCase();
     const parts = query.split(/\s+/).filter(Boolean);
@@ -513,12 +525,20 @@ function setupDefinitionsSearch() {
       apply();
     });
   });
-  input.addEventListener('input', apply);
-  chips.forEach(chip => chip.addEventListener('click', () => {
-    type = chip.dataset.type;
-    if (type === 'all') expanded.clear();
-    else { expanded.clear(); expanded.add(type); }
+  input.addEventListener('input', () => {
+    definitionsState.query = input.value;
     apply();
+  });
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    definitionsState.query = input.value;
+    const next = definitionTypeHash(chip.dataset.type);
+    if (location.hash !== next) location.hash = next;
+    else {
+      type = chip.dataset.type;
+      if (type === 'all') expanded.clear();
+      else { expanded.clear(); expanded.add(type); }
+      apply();
+    }
   }));
   apply();
 }
