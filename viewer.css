@@ -269,6 +269,11 @@ body.zoom-open{overflow:hidden}
 .viewer .controls .arrow{min-width:34px;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:700px){.viewer .controls .arrow{min-width:30px}}
 
+/* Keep unloaded scans from showing a broken-image icon or alt text. */
+.viewer .scan-wrap{background:#e3dac3}
+.viewer .scan-page img:not(.ready),.zoom-panel img:not(.ready){opacity:0}
+.viewer .scan-page img.ready,.zoom-panel img.ready{opacity:1}
+
 /* Center the navigation hint across the whole book. */
 .viewer p.help{display:block;width:100%;max-width:none;margin:10px auto 0;padding:0 8px;text-align:center;font-size:13px;line-height:1.45;color:var(--ink)}
 @media(prefers-color-scheme:dark){.viewer p.help{color:#f5ead5}}

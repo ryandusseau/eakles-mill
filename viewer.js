@@ -90,6 +90,7 @@ function leaveViewer() {
   closeZoom(true);
   if ($('zoomOverlay')) $('zoomOverlay').remove();
   clearTimeout(V.timer); clearTimeout(V.openTimer);
+  nearbyScans.clear();
   V = null;
   document.querySelector('.wrap').classList.remove('viewer-mode');
   document.body.classList.remove('zoom-open');
@@ -130,7 +131,8 @@ function updateUrl() {
 }
 
 function imgTag(key, alt) {
-  return '<img draggable="false" data-src="' + scanSrc(key) + '" alt="' + esc(alt) + '">';
+  const src = scanSrc(key);
+  return '<img draggable="false" src="' + src + '" data-src="' + src + '" alt="' + esc(alt) + '">';
 }
 function regions(p) {
   const H = L.dims[p.image][1];
@@ -373,16 +375,56 @@ function pageHTML(i, side) {
     pageNotes(p) + '</div><div class="num">' + i + '</div></div>';
 }
 
+const nearbyScans = new Map();
+function preloadScan(src) {
+  let rec = nearbyScans.get(src);
+  if (rec) return rec;
+  const im = new Image();
+  rec = { im };
+  rec.ready = new Promise(resolve => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (im.decode) im.decode().then(() => resolve(im), () => resolve(im));
+      else resolve(im);
+    };
+    im.addEventListener('load', finish, { once: true });
+    im.addEventListener('error', () => { if (!settled) { settled = true; resolve(im); } }, { once: true });
+    im.src = src;
+    if (im.complete) finish();
+  });
+  nearbyScans.set(src, rec);
+  return rec;
+}
+function revealScan(im) {
+  if (!im || im.classList.contains('ready')) return;
+  const src = im.getAttribute('src') || im.dataset.src;
+  if (src && !im.getAttribute('src')) im.setAttribute('src', src);
+  const apply = () => {
+    if (!im.naturalWidth) return;
+    const done = () => { if (im.naturalWidth) im.classList.add('ready'); };
+    if (im.decode) im.decode().then(done, done);
+    else done();
+  };
+  if (src) preloadScan(src);
+  if (im.complete) apply();
+  else im.addEventListener('load', apply, { once: true });
+}
 function loadNearby() {
+  if (!V) return;
   const want = new Set();
   for (let i = V.current - 2; i <= V.current + 2; i++) {
     const p = V.vb.list[i]; if (!p) continue;
-    if (p.endpaper) p.keys.forEach(k => want.add(scanSrc(k))); else want.add(scanSrc(p.key));
+    if (p.endpaper) p.keys.forEach(k => { if (k) want.add(scanSrc(k)); }); else want.add(scanSrc(p.key));
   }
-  document.querySelectorAll('#book img[data-src]').forEach(im => {
-    const s = im.dataset.src;
-    if (want.has(s) && im.getAttribute('src') !== s) im.setAttribute('src', s);
+  V.bookEl.querySelectorAll('.scan-page img').forEach(im => {
+    const s = im.getAttribute('src') || im.dataset.src;
+    if (s) want.add(s);
+    revealScan(im);
   });
+  want.forEach(preloadScan);
+  [...nearbyScans.keys()].forEach(src => { if (!want.has(src)) nearbyScans.delete(src); });
 }
 
 let shared, sharedThumb, scrollBook = null;
@@ -427,12 +469,15 @@ function syncScroll() {
     }, { passive: true });
   }
   link(a, b); link(b, a);
-  b.querySelector('img').addEventListener('load', () => {
+  const scanImg = b.querySelector('img');
+  const onScanLoad = () => {
     if (scrollBook && scrollBook.a === a && a.isConnected) {
       if (!V || !V.selected || !revealSelection()) set(ratio);
     }
     paint();
-  });
+  };
+  scanImg.addEventListener('load', onScanLoad);
+  if (scanImg.complete && scanImg.naturalWidth) onScanLoad();
   scrollBook = { a, b, set, setBoth, paint, get: () => ratio };
   paint();
 }
@@ -549,9 +594,9 @@ function go(i, keepWant) {
     leaf.innerHTML = '<div class="face">' + pageHTML(target, 'right') + '</div><div class="face back">' + pageHTML(old, 'left') + '</div>';
     $('spread').innerHTML = pageHTML(target, 'left') + pageHTML(old, 'right');
   }
-  loadNearby();
   shared.hidden = true; scrollBook = null; $('zoomButton').hidden = true;
   book.insertBefore(leaf, $('edgePrev')); V.active = leaf;
+  loadNearby();
   leaf.animate([{ transform: forward ? 'rotateY(0deg)' : 'rotateY(-180deg)' }, { transform: forward ? 'rotateY(-180deg)' : 'rotateY(0deg)' }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
   V.timer = setTimeout(() => { finish(); updateUrl(); }, 570);
   updateUrl();
@@ -747,7 +792,7 @@ function setupViewer() {
     const inert = [...document.body.children].filter(el => el !== overlay && el.tagName !== 'SCRIPT' && !el.inert);
     zoomSaved = { a: a || b, b, at: a ? a.scrollTop : 0, bt: b.scrollTop, button: zb, inert, placeholder };
     const clone = b.firstElementChild.cloneNode(true);
-    clone.querySelectorAll('img[data-src]').forEach(im => { if (!im.getAttribute('src')) im.setAttribute('src', im.dataset.src); });
+    clone.querySelectorAll('img[data-src]').forEach(im => { if (!im.getAttribute('src')) im.setAttribute('src', im.dataset.src); revealScan(im); });
     let highlighted = null;
     clone.querySelectorAll('.region').forEach(r => {
       const selected = V.selected != null && r.dataset.entry === String(V.selected);
