@@ -130,7 +130,8 @@ function updateUrl() {
 }
 
 function imgTag(key, alt) {
-  return '<img draggable="false" data-src="' + scanSrc(key) + '" alt="' + esc(alt) + '">';
+  const src = scanSrc(key);
+  return '<img draggable="false" src="' + src + '" data-src="' + src + '" alt="' + esc(alt) + '">';
 }
 function regions(p) {
   const H = L.dims[p.image][1];
@@ -549,9 +550,9 @@ function go(i, keepWant) {
     leaf.innerHTML = '<div class="face">' + pageHTML(target, 'right') + '</div><div class="face back">' + pageHTML(old, 'left') + '</div>';
     $('spread').innerHTML = pageHTML(target, 'left') + pageHTML(old, 'right');
   }
-  loadNearby();
   shared.hidden = true; scrollBook = null; $('zoomButton').hidden = true;
   book.insertBefore(leaf, $('edgePrev')); V.active = leaf;
+  loadNearby();
   leaf.animate([{ transform: forward ? 'rotateY(0deg)' : 'rotateY(-180deg)' }, { transform: forward ? 'rotateY(-180deg)' : 'rotateY(0deg)' }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
   V.timer = setTimeout(() => { finish(); updateUrl(); }, 570);
   updateUrl();
