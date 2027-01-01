@@ -9,7 +9,8 @@ window.GLOSSARY_NOTES = {
         "Grande Tour"
       ],
       "meaning": "'Grande Tour' is probably Grand Detour, a village in Ogle County (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Places"
     },
     {
       "word": "Rohrersville",
@@ -17,7 +18,8 @@ window.GLOSSARY_NOTES = {
         "Rohrersville"
       ],
       "meaning": "A village a few miles from the mill (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Places"
     },
     {
       "word": "Antietam",
@@ -25,7 +27,8 @@ window.GLOSSARY_NOTES = {
         "Antietam"
       ],
       "meaning": "The creek or the place at its mouth on the canal (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Places"
     },
     {
       "word": "Point of Rocks",
@@ -33,7 +36,8 @@ window.GLOSSARY_NOTES = {
         "Point of Rocks"
       ],
       "meaning": "A stop on the canal and the railroad. On the Potomac and the canal (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Places"
     },
     {
       "word": "Torch",
@@ -41,7 +45,8 @@ window.GLOSSARY_NOTES = {
         "Torch"
       ],
       "meaning": "Probably the Hagerstown newspaper known as the Torch Light (an inference, not checked here).",
-      "status": "Inference, not checked"
+      "status": "Inference, not checked",
+      "type": "Other"
     },
     {
       "word": "ba tacke",
@@ -50,7 +55,8 @@ window.GLOSSARY_NOTES = {
         "ba tracke"
       ],
       "meaning": "A kind of tacks or small nails (a guess).",
-      "status": "Guess"
+      "status": "Guess",
+      "type": "Goods and crops"
     },
     {
       "word": "acknowledgment",
@@ -58,7 +64,8 @@ window.GLOSSARY_NOTES = {
         "acknowledgment"
       ],
       "meaning": "A signed statement before an official that a paper is genuine.",
-      "status": "From the entry notes"
+      "status": "From the entry notes",
+      "type": "Other"
     },
     {
       "word": "Antietam books",
@@ -66,7 +73,8 @@ window.GLOSSARY_NOTES = {
         "Antietam books"
       ],
       "meaning": "The books of a second mill (see emmd01_105 and 106).",
-      "status": "From the entry notes"
+      "status": "From the entry notes",
+      "type": "Other"
     },
     {
       "word": "Black letter",
@@ -74,7 +82,8 @@ window.GLOSSARY_NOTES = {
         "Black letter"
       ],
       "meaning": "May be a brand or grade of flour marked on the barrel; this is a guess.",
-      "status": "Guess"
+      "status": "Guess",
+      "type": "Goods and crops"
     },
     {
       "word": "day work",
@@ -84,7 +93,8 @@ window.GLOSSARY_NOTES = {
         "days' work"
       ],
       "meaning": "Probably means paid by the day.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Work and trades"
     },
     {
       "word": "in sacks",
@@ -92,7 +102,8 @@ window.GLOSSARY_NOTES = {
         "in sacks"
       ],
       "meaning": "The flour was measured by the barrel but not packed in one (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Goods and crops"
     },
     {
       "word": "half mothers",
@@ -100,7 +111,8 @@ window.GLOSSARY_NOTES = {
         "half mothers"
       ],
       "meaning": "Probably means the half share of the mother's crop; whose mother is not said.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Other"
     },
     {
       "word": "Lancaster wheat",
@@ -109,7 +121,8 @@ window.GLOSSARY_NOTES = {
         "Lancaster wheat"
       ],
       "meaning": "Probably Lancaster, a kind of wheat of that name (an inference; it could also be a person).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Goods and crops"
     },
     {
       "word": "mixture",
@@ -117,7 +130,8 @@ window.GLOSSARY_NOTES = {
         "mixture"
       ],
       "meaning": "Probably mixed grain ground for feed.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Goods and crops"
     },
     {
       "word": "offals on wheat",
@@ -126,7 +140,8 @@ window.GLOSSARY_NOTES = {
         "offals against wheat"
       ],
       "meaning": "Probably means feed taken in exchange for wheat.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Goods and crops"
     },
     {
       "word": "toll wheat",
@@ -134,7 +149,8 @@ window.GLOSSARY_NOTES = {
         "toll wheat"
       ],
       "meaning": "Probably the share of the grain a thresher kept as pay.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Goods and crops"
     },
     {
       "word": "rack rounds",
@@ -143,7 +159,8 @@ window.GLOSSARY_NOTES = {
         "rack rom"
       ],
       "meaning": "The bars of a hay rack (a guess).",
-      "status": "Guess"
+      "status": "Guess",
+      "type": "Tools and equipment"
     },
     {
       "word": "inst.",
@@ -151,7 +168,8 @@ window.GLOSSARY_NOTES = {
         "inst."
       ],
       "meaning": "This month.",
-      "status": "From the entry notes"
+      "status": "From the entry notes",
+      "type": "Other"
     },
     {
       "word": "not posted",
@@ -159,7 +177,8 @@ window.GLOSSARY_NOTES = {
         "not posted"
       ],
       "meaning": "The entry was never copied to an account in the ledger, since it was paid at once (inference).",
-      "status": "Inference"
+      "status": "Inference",
+      "type": "Other"
     },
     {
       "word": "in barrel",
@@ -167,9 +186,126 @@ window.GLOSSARY_NOTES = {
         "in barrel"
       ],
       "meaning": "Probably means flour packed in a barrel, as against 'In Sack' on the facing page.",
-      "status": "Probably"
+      "status": "Probably",
+      "type": "Goods and crops"
     }
   ],
+  "types": {
+    "Dr": "Other",
+    "Cr": "Other",
+    "offals": "Goods and crops",
+    "shorts": "Goods and crops",
+    "middlings": "Goods and crops",
+    "shipstuff": "Goods and crops",
+    "round stuff": "Goods and crops",
+    "ground shipstuff": "Goods and crops",
+    "family flour": "Goods and crops",
+    "barrel": "Measures and money",
+    "bushel": "Measures and money",
+    "peck": "Measures and money",
+    "staves": "Goods and crops",
+    "heading": "Goods and crops",
+    "hoop poles": "Goods and crops",
+    "culls": "Goods and crops",
+    "fuller": "Work and trades",
+    "note": "Measures and money",
+    "draft": "Measures and money",
+    "order": "Measures and money",
+    "net proceeds": "Measures and money",
+    "screenings": "Goods and crops",
+    "plaster": "Goods and crops",
+    "rye chop": "Goods and crops",
+    "hominy": "Goods and crops",
+    "toll": "Measures and money",
+    "credited": "Other",
+    "charged": "Other",
+    "Ld": "Other",
+    "bit": "Measures and money",
+    "day book": "Other",
+    "S E flour (Extra)": "Goods and crops",
+    "accommodation flour": "Goods and crops",
+    "palings": "Goods and crops",
+    "compass": "Tools and equipment",
+    "discount": "Measures and money",
+    "blowing rocks": "Work and trades",
+    "garner": "Tools and equipment",
+    "priced": "Measures and money",
+    "lost time": "Work and trades",
+    "coopering": "Work and trades",
+    "perch": "Measures and money",
+    "due bill": "Measures and money",
+    "bill of sale": "Measures and money",
+    "guano": "Goods and crops",
+    "commission for buying": "Measures and money",
+    "freight": "Measures and money",
+    "judgment": "Measures and money",
+    "cartage": "Measures and money",
+    "posted": "Other",
+    "forge": "Places",
+    "running land": "Work and trades",
+    "white lead": "Goods and crops",
+    "race": "Tools and equipment",
+    "consigned": "Measures and money",
+    "book account": "Measures and money",
+    "scantling": "Goods and crops",
+    "slab": "Goods and crops",
+    "cogs": "Tools and equipment",
+    "rakings": "Goods and crops",
+    "levy list": "Measures and money",
+    "nulled": "Other",
+    "cooper's stuff": "Goods and crops",
+    "tallow": "Goods and crops",
+    "buckwheat": "Goods and crops",
+    "bills payable": "Measures and money",
+    "rye shipstuff": "Goods and crops",
+    "laths": "Goods and crops",
+    "fine flour": "Goods and crops",
+    "overdrawn": "Measures and money",
+    "sorrel": "Goods and crops",
+    "gate stuff": "Goods and crops",
+    "not excepted": "Other",
+    "hooping": "Work and trades",
+    "truss hoops": "Tools and equipment",
+    "G A salt": "Goods and crops",
+    "rye wheat": "Goods and crops",
+    "white wheat": "Goods and crops",
+    "hogshead poles": "Goods and crops",
+    "threshing": "Work and trades",
+    "jowl": "Goods and crops",
+    "indifferent": "Other",
+    "bran": "Goods and crops",
+    "panel": "Goods and crops",
+    "hewed": "Work and trades",
+    "locust": "Goods and crops",
+    "on contract": "Measures and money",
+    "rip cut": "Work and trades",
+    "withe": "Goods and crops",
+    "exchange on New York": "Measures and money",
+    "joint shingles": "Goods and crops",
+    "plow beam": "Tools and equipment",
+    "graham flour": "Goods and crops",
+    "mill feed": "Goods and crops",
+    "super flour": "Goods and crops",
+    "security": "Measures and money",
+    "smut": "Goods and crops",
+    "elevators": "Tools and equipment",
+    "verbal order": "Measures and money",
+    "chopping": "Work and trades",
+    "cracked corn": "Goods and crops",
+    "seed wheat": "Goods and crops",
+    "smut dust": "Goods and crops",
+    "shoat": "Goods and crops",
+    "post rails": "Goods and crops",
+    "unbolted flour": "Goods and crops",
+    "brown stuff": "Goods and crops",
+    "wheat in flour": "Goods and crops",
+    "white shorts": "Goods and crops",
+    "cask": "Goods and crops",
+    "surfaced boards": "Goods and crops",
+    "screenings chop": "Goods and crops",
+    "framing": "Work and trades",
+    "rye and oats": "Goods and crops"
+  },
   "aliases": {
     "accommodation flour": [
       "accommodation flour"

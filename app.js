@@ -113,8 +113,9 @@ function amountOf(e) {
 // ---------- shared bits ----------
 // Extend the glossary without changing the original ledger data.
 const addedGlossary = window.GLOSSARY_NOTES || { terms: [], aliases: {}, notes: [] };
-L.glossary = L.glossary.map(g => ({ ...g, match: [...new Set([...g.match, ...(addedGlossary.aliases[g.word] || [])])] }));
-L.glossary.push(...addedGlossary.terms.map(g => ({ ...g, match: [...g.match] })));
+L.glossary = L.glossary.map(g => ({ ...g, match: [...new Set([...g.match, ...(addedGlossary.aliases[g.word] || [])])], type: g.type || (addedGlossary.types && addedGlossary.types[g.word]) || 'Other' }));
+L.glossary.push(...addedGlossary.terms.map(g => ({ ...g, match: [...g.match], type: g.type || 'Other' })));
+const DEFINITION_TYPES = ['Goods and crops', 'Measures and money', 'Tools and equipment', 'Work and trades', 'Places', 'Other'];
 const glossaryByWord = new Map(L.glossary.map(g => [g.word, g]));
 const movedNotes = new Map();
 for (const n of addedGlossary.notes) {
@@ -423,34 +424,54 @@ function viewFind(id) {
     '</nav></div>';
 }
 
+function definitionType(g) {
+  return DEFINITION_TYPES.includes(g.type) ? g.type : 'Other';
+}
+function definitionSearchText(g) {
+  return [g.word, g.meaning, g.type, ...(g.match || []), g.status, ...(g.notes || [])].join(' ').toLowerCase();
+}
+function definitionRow(g) {
+  return `<tr role="row" class="definition-row" data-type="${esc(definitionType(g))}" data-search="${esc(definitionSearchText(g))}"><th scope="row" role="rowheader">${esc(g.word)}</th><td role="cell">${esc(g.meaning)}</td><td role="cell" class="definition-details"><span class="definition-mobile-label">Notes and sources</span><span class="soft">${esc(g.status)}.${sourceLinks(g)}</span>${glossaryNotes(g)}</td></tr>`;
+}
 function viewDefinitions() {
+  const grouped = DEFINITION_TYPES.map(type => ({ type, items: L.glossary.filter(g => definitionType(g) === type) })).filter(g => g.items.length);
+  const typeOptions = ['<option value="all">All types</option>', ...DEFINITION_TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`)].join('');
+  const body = grouped.map(group => `<tr role="row" class="definition-group" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3">${esc(group.type)}</th></tr>${group.items.map(definitionRow).join('')}`).join('');
   main.innerHTML = `<h1>Definitions</h1><section class="definitions-list" aria-label="Definitions">
-<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div><table class="definitions-table" id="definitionsTable" role="table">
+<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><label class="definitions-type-label" for="definitionsType">Type</label><select id="definitionsType" aria-controls="definitionsTable">${typeOptions}</select><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div><table class="definitions-table" id="definitionsTable" role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Term</th><th scope="col" role="columnheader">Definition</th><th scope="col" role="columnheader">Notes and sources</th></tr></thead>
-<tbody role="rowgroup">${L.glossary.map(g => `<tr role="row"><th scope="row" role="rowheader">${esc(g.word)}</th><td role="cell">${esc(g.meaning)}</td><td role="cell" class="definition-details"><span class="definition-mobile-label">Notes and sources</span><span class="soft">${esc(g.status)}.${sourceLinks(g)}</span>${glossaryNotes(g)}</td></tr>`).join('')}</tbody>
-</table><p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search. Try another word.</p></section>`;
+<tbody role="rowgroup">${body}</tbody>
+</table><p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search or type. Try another word or type.</p></section>`;
   setupDefinitionsSearch();
 }
 function setupDefinitionsSearch() {
   const input = $('definitionsSearch');
-  const rows = [...document.querySelectorAll('#definitionsTable tbody tr')];
-  const texts = L.glossary.map(g => [g.word, g.meaning, ...(g.match || []), g.status, ...(g.notes || [])].join(' ').toLowerCase());
+  const typeSelect = $('definitionsType');
+  const rows = [...document.querySelectorAll('#definitionsTable tbody tr.definition-row')];
+  const groups = [...document.querySelectorAll('#definitionsTable tbody tr.definition-group')];
   function filter() {
     const query = input.value.trim().toLowerCase();
     const parts = query.split(/\s+/).filter(Boolean);
-    let count = 0;
-    rows.forEach((row, i) => {
-      const match = parts.every(p => texts[i].includes(p));
+    const type = typeSelect.value;
+    let count = 0, shown = 0;
+    rows.forEach(row => {
+      const match = (type === 'all' || row.dataset.type === type) && parts.every(p => row.dataset.search.includes(p));
       row.hidden = !match;
-      if (match) count++;
+      if (match) { row.classList.toggle('alt', shown % 2 === 1); shown++; count++; }
+      else row.classList.remove('alt');
+    });
+    groups.forEach(group => {
+      group.hidden = !rows.some(row => row.dataset.type === group.dataset.type && !row.hidden);
     });
     $('definitionsEmpty').hidden = count !== 0;
     $('definitionsTable').hidden = count === 0;
-    $('definitionsCount').textContent = query
+    const filtered = query || type !== 'all';
+    $('definitionsCount').textContent = filtered
       ? count + ' of ' + rows.length + (rows.length === 1 ? ' definition' : ' definitions')
       : rows.length + ' definitions';
   }
   input.addEventListener('input', filter);
+  typeSelect.addEventListener('change', filter);
   filter();
 }
 let worldState = { query: '', year: 'all', sort: 'oldest', page: 1 };
