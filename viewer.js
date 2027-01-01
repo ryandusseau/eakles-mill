@@ -402,15 +402,12 @@ function revealScan(im) {
   if (!im || im.classList.contains('ready')) return;
   const src = im.getAttribute('src') || im.dataset.src;
   if (src && !im.getAttribute('src')) im.setAttribute('src', src);
-  const apply = () => {
-    if (!im.naturalWidth) return;
-    const done = () => { if (im.naturalWidth) im.classList.add('ready'); };
-    if (im.decode) im.decode().then(done, done);
-    else done();
-  };
+  const show = () => { if (im.naturalWidth) im.classList.add('ready'); };
   if (src) preloadScan(src);
-  if (im.complete) apply();
-  else im.addEventListener('load', apply, { once: true });
+  // Already-complete scans, including cached ones, must stay visible.
+  if (im.complete && im.naturalWidth > 0) { show(); return; }
+  im.addEventListener('load', show, { once: true });
+  queueMicrotask(() => { if (im.complete && im.naturalWidth > 0) show(); });
 }
 function loadNearby() {
   if (!V) return;
