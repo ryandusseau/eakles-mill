@@ -42,9 +42,9 @@
 .viewer .controls button:hover:not(:disabled){background:#ffffff1a}
 .viewer .arrow{font-size:23px!important;line-height:1}
 .viewer input[type=range]{flex:1;min-width:120px;accent-color:#d8b77b}
-.viewer #pageInput{width:132px;background:transparent;border:1px solid #9c8069;border-radius:4px;padding:4px;font-size:14px;text-align:center;color:inherit}
+.viewer #pageInput{width:196px;max-width:52vw;background:transparent;border:1px solid #9c8069;border-radius:4px;padding:4px;font-size:14px;text-align:center;color:inherit}
 .viewer .page-picker{position:relative}
-.viewer .page-list{position:absolute;bottom:calc(100% + 8px);right:0;width:min(340px,calc(100vw - 16px));max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);border-radius:5px;box-shadow:0 10px 35px #0009;padding:6px;z-index:30;text-align:left}
+.viewer .page-list{position:fixed;width:min(340px,calc(100vw - 16px));max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);border-radius:5px;box-shadow:0 10px 35px #0009;padding:6px;z-index:30;text-align:left}
 .viewer .page-option{display:flex;justify-content:space-between;gap:12px;padding:6px;border-bottom:1px solid #d8cfb8;cursor:pointer}
 .viewer .page-option span:last-child{color:var(--faded);white-space:nowrap}
 .viewer .page-option.current{font-weight:700}

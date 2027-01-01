@@ -684,19 +684,16 @@ function placePicker() {
   const list = $('pageList'), input = $('pageInput');
   if (!list || list.hidden || !input) return;
   const box = input.getBoundingClientRect();
+  const width = Math.min(340, window.innerWidth - 16);
   const space = Math.max(120, box.top - 12);
+  list.style.position = 'fixed';
+  list.style.width = width + 'px';
   list.style.maxHeight = Math.min(360, space) + 'px';
-  list.style.left = 'auto';
-  list.style.right = '0';
-  const rect = list.getBoundingClientRect();
-  if (rect.left < 8) {
-    list.style.left = '0';
-    list.style.right = 'auto';
-  }
-  if (list.getBoundingClientRect().right > window.innerWidth - 8) {
-    list.style.left = 'auto';
-    list.style.right = '0';
-  }
+  list.style.right = 'auto';
+  list.style.bottom = Math.max(8, window.innerHeight - box.top + 8) + 'px';
+  let left = box.right - width;
+  left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+  list.style.left = left + 'px';
 }
 function renderPicker(scrollCurrent) {
   const list = $('pageList'), input = $('pageInput');
@@ -726,6 +723,7 @@ function openPicker() {
   $('pageList').hidden = false;
   $('pageInput').setAttribute('aria-expanded', 'true');
   $('pageInput').value = spreadMark(V.vb.list[V.current]);
+  $('pageInput').select();
   renderPicker(true);
 }
 function closePicker(restore) {
@@ -876,7 +874,11 @@ function setupViewer() {
   $('pageInput').addEventListener('focus', () => openPicker());
   $('pageInput').addEventListener('click', () => { if (!pickerOpen()) openPicker(); });
   $('pageInput').addEventListener('input', () => {
-    if (!pickerOpen()) openPicker();
+    if (!V || !V.opened) return;
+    if (!pickerOpen()) {
+      $('pageList').hidden = false;
+      $('pageInput').setAttribute('aria-expanded', 'true');
+    }
     V.pickerQuery = $('pageInput').value;
     V.pickerActive = 0;
     renderPicker(false);
@@ -996,6 +998,7 @@ function setupViewer() {
 addEventListener('resize', () => {
   if (!V || !viewerActive()) return;
   fitViewer();
+  if (pickerOpen()) placePicker();
   if (scrollBook) {
     if (V.selected) revealSelection();
     else scrollBook.set(scrollBook.get());
