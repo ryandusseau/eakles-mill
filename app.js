@@ -181,6 +181,9 @@ function showName(e) {
   return esc(doubt(p)) || '<span class="soft">Note</span>';
 }
 const pageLabel = p => p.written_page ? 'Page ' + p.written_page.replace(/\s*\(printed\)/, '').replace('[?]', '(?)') : (p.side === 'L' ? 'Left' : 'Right') + ' page, unnumbered';
+// These scans are one cover or one loose sheet, split into left and right halves.
+const WHOLE_IMAGES = new Set(['emmd01_001', 'emmd01_280', 'emmd01_281', 'emmd01_282', 'emmd01_284', 'emmd02_001', 'emmd02_252']);
+const isWholeImage = image => WHOLE_IMAGES.has(image);
 const where = e => `<a href="#/page/${e.page.key}/${e.id}">${esc(e.date ? longDate(e.date) : pageLabel(e.page))}</a>`;
 const crop = e => {
   const [w, h] = L.dims[e.page.image], y = e.box[1], b = Math.min(e.box[3], h - y);

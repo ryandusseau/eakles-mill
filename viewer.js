@@ -1,7 +1,7 @@
 'use strict';
 // ---------- flip-book viewer ----------
 // One spread per ledger page: plain-English entries on the left, the scan on the right.
-// Spread 0 of each book is its front endpapers (or, where a book has none, its inside front cover).
+// A cover or loose sheet scanned as one object is shown whole, with its two halves side by side.
 const VIEWER_BOOKS = {
   emmd01: { endL: 'emmd01_002-L', endR: 'emmd01_002-R', endLabel: 'Front endpapers' },
   emmd02: { endL: 'emmd02_002-L', endR: 'emmd02_002-R', endLabel: 'Inside front cover and flyleaf' }
@@ -15,7 +15,18 @@ function viewerBook(book) {
   // Pages scanned before the endpapers (the outside of the front cover) come first, then the endpaper spread.
   const endAt = ends.length ? Math.min(...ends.map(k => all.findIndex(p => p.key === k))) : 0;
   const before = all.slice(0, endAt), after = all.slice(endAt).filter(p => !ends.includes(p.key));
-  const list = [...before, { endpaper: true, keys: ends, label: ends.length ? (cfg.endLabel || 'Inside front cover') : 'Inside front cover' }, ...after];
+  const raw = [...before, { endpaper: true, keys: ends, label: ends.length ? (cfg.endLabel || 'Inside front cover') : 'Inside front cover' }, ...after];
+  const list = [];
+  for (let i = 0; i < raw.length; i++) {
+    const p = raw[i];
+    if (!p.endpaper && isWholeImage(p.image) && p.side === 'L' && raw[i + 1] && raw[i + 1].image === p.image && raw[i + 1].side === 'R') {
+      const right = raw[i + 1];
+      list.push({ ...p, whole: true, keys: [p.key, right.key], right, list: p.list.concat(right.list), flags: [].concat(p.flags || [], right.flags || []) });
+      i++;
+      continue;
+    }
+    list.push(p);
+  }
   const months = [];
   list.forEach((p, i) => {
     if (p.endpaper) return;
@@ -107,7 +118,7 @@ function routePage(key, eid) {
   const p = pages.find(x => x.key === key);
   if (!p) return viewMissing();
   const vb = viewerBook(p.book);
-  const index = vb.ends.includes(key) ? 0 : vb.list.indexOf(p);
+  const index = vb.list.findIndex(item => item.key === key || (item.keys && item.keys.includes(key)));
   let id = null;
   if (eid) {
     const e = p.list.find(x => x.id === eid);
@@ -145,6 +156,10 @@ function regions(p) {
   }).join('');
 }
 function scanHTML(p, side) {
+  if (p.whole) {
+    const halves = p.keys.map(k => '<div class="scan-half">' + imgTag(k, 'Original scan of ' + k) + '</div>').join('');
+    return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap joined">' + halves + regions(p) + '</div></div></div>';
+  }
   return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(p.key, 'Original scan of ' + p.key) + regions(p) + '</div></div></div>';
 }
 function endScan(key, side) {
@@ -415,7 +430,7 @@ function loadNearby() {
   const want = new Set();
   for (let i = V.current - 2; i <= V.current + 2; i++) {
     const p = V.vb.list[i]; if (!p) continue;
-    if (p.endpaper) p.keys.forEach(k => { if (k) want.add(scanSrc(k)); }); else want.add(scanSrc(p.key));
+    if (p.endpaper || p.whole) p.keys.forEach(k => { if (k) want.add(scanSrc(k)); }); else want.add(scanSrc(p.key));
   }
   V.bookEl.querySelectorAll('.scan-page img').forEach(im => {
     const s = im.getAttribute('src') || im.dataset.src;
@@ -428,7 +443,7 @@ function loadNearby() {
 function spreadScanSrcs(index) {
   const p = V.vb.list[index];
   if (!p) return [];
-  if (p.endpaper) return p.keys.filter(Boolean).map(scanSrc);
+  if (p.endpaper || p.whole) return p.keys.filter(Boolean).map(scanSrc);
   return [scanSrc(p.key)];
 }
 function decodeScan(src) {
@@ -477,15 +492,17 @@ function syncScroll() {
     }, { passive: true });
   }
   link(a, b); link(b, a);
-  const scanImg = b.querySelector('img');
+  const scanImgs = [...b.querySelectorAll('img')];
   const onScanLoad = () => {
     if (scrollBook && scrollBook.a === a && a.isConnected) {
       if (!V || !V.selected || !revealSelection()) set(ratio);
     }
     paint();
   };
-  scanImg.addEventListener('load', onScanLoad);
-  if (scanImg.complete && scanImg.naturalWidth) onScanLoad();
+  scanImgs.forEach(scanImg => {
+    scanImg.addEventListener('load', onScanLoad);
+    if (scanImg.complete && scanImg.naturalWidth) onScanLoad();
+  });
   scrollBook = { a, b, set, setBoth, paint, get: () => ratio };
   paint();
 }
@@ -646,7 +663,7 @@ function buildMenu() {
   add('Curious finds', finds.map(f => {
     const k = f.entries.find(k => byId[k] && byId[k].page.book === V.book);
     const e = byId[k], p = e.page;
-    const i = V.vb.ends.includes(p.key) ? 0 : V.vb.list.indexOf(p);
+    const i = V.vb.list.findIndex(item => item.key === p.key || (item.keys && item.keys.includes(p.key)));
     return { label: f.title, i, eid: e.id, note: monthName(p.month) || pageLabel(p) };
   }).filter(x => x.i >= 0));
 }

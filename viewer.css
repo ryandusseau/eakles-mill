@@ -154,6 +154,9 @@
 .viewer .shared-scroll:hover .shared-thumb,.viewer .shared-scroll:active .shared-thumb{background:#5e281d}
 .viewer .book.closed .shared-scroll,.viewer .book.opening .shared-scroll{display:none}
 .viewer .scan-wrap{position:relative;width:100%;flex:none}
+.viewer .scan-wrap.joined{display:flex;align-items:flex-start}
+.viewer .scan-wrap.joined .scan-half{position:relative;width:50%;flex:1 1 50%;min-width:0}
+.viewer .scan-wrap.joined .scan-half img{width:100%;height:auto;display:block}
 .viewer .scan-page:not(.endpaper).zoomed .scan-wrap{width:190%}
 .viewer .scan-page:not(.endpaper).zoomed .scan-wrap img{width:100%}
 .viewer .entry[data-entry],.viewer .region{cursor:pointer}
