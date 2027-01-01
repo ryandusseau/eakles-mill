@@ -40,7 +40,15 @@ function viewerBook(book) {
     const label = monthName(p.month) || 'Undated pages';
     if (!months.length || months[months.length - 1].label !== label) months.push({ label, start: i });
   });
-  return viewerBooks[book] = { book, list, months, ends };
+  const last = pages.filter(p => p.book === book).reduce((n, p) => Math.max(n, folioOf(p) || 0), 0);
+  return viewerBooks[book] = { book, list, months, ends, lastFolio: last };
+}
+function spreadMark(item) {
+  if (!item) return '';
+  if (item.endpaper) return item.label;
+  const folio = folioOf(item);
+  if (folio == null) return pageLabel(item);
+  return item.key === 'emmd01_027-L' ? '46 (?)' : String(folio);
 }
 const scanSrc = key => 'img/' + key + '.jpg';
 const coverSrc = book => 'img/' + book + '_cover_small.jpg';
@@ -394,9 +402,10 @@ function pageHTML(i, side) {
   if (side === 'right') return scanHTML(p, 'right');
   const seen = new Set();
   const label = [monthName(p.month), pageLabel(p)].filter(Boolean).join(' · ');
+  const folio = folioOf(p);
   return '<div class="page left"><div class="chapter">' + esc(label) + '</div><div class="text-scroll">' +
     (p.list.length ? p.list.map(e => entryHTML(e, seen)).join('') : '<p class="blank">No entries on this page.</p>') +
-    pageNotes(p) + '</div><div class="num">' + i + '</div></div>';
+    pageNotes(p) + '</div><div class="num">' + esc(folio == null ? pageLabel(p) : (p.key === 'emmd01_027-L' ? '46 (?)' : String(folio))) + '</div></div>';
 }
 
 const nearbyScans = new Map();
@@ -561,7 +570,12 @@ function update() {
   $('edgeNext').hidden = !V.opened || V.current >= n - 1;
   $('first').disabled = $('prev').disabled = V.current === 0;
   $('last').disabled = $('next').disabled = V.current >= n - 1;
-  $('scrub').value = V.current; $('pageInput').value = V.current;
+  const item = V.vb.list[V.current];
+  const folio = item && !item.endpaper ? folioOf(item) : null;
+  $('scrub').value = V.current;
+  $('pageInput').value = folio == null ? '' : String(folio);
+  $('pageInput').placeholder = folio == null ? spreadMark(item) : '';
+  $('total').textContent = (folio == null ? spreadMark(item) + ' · ' : '') + 'of ' + V.vb.lastFolio;
   fitViewer();
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
 }
@@ -665,7 +679,7 @@ function buildMenu() {
       menu.append(b);
     });
   };
-  add('Months', [{ label: V.vb.list[0].label, i: 0 }, ...V.vb.months.map(m => ({ label: m.label, i: m.start }))]);
+  add('Months', [{ label: spreadMark(V.vb.list[0]), i: 0, note: spreadMark(V.vb.list[0]) }, ...V.vb.months.map(m => ({ label: m.label, i: m.start, note: spreadMark(V.vb.list[m.start]) }))]);
   const finds = L.finds.filter(f => f.entries.some(k => byId[k] && byId[k].page.book === V.book));
   add('Curious finds', finds.map(f => {
     const k = f.entries.find(k => byId[k] && byId[k].page.book === V.book);
@@ -790,11 +804,21 @@ function setupViewer() {
   $('prev').onclick = $('edgePrev').onclick = vprev;
   $('first').onclick = () => go(0);
   $('last').onclick = () => go(V.vb.list.length - 1);
-  $('scrub').min = $('pageInput').min = 0;
-  $('scrub').max = $('pageInput').max = V.vb.list.length - 1;
-  $('total').textContent = 'of ' + (V.vb.list.length - 1);
+  $('scrub').min = 0;
+  $('scrub').max = V.vb.list.length - 1;
+  $('pageInput').min = 1;
+  $('pageInput').max = V.vb.lastFolio;
+  $('total').textContent = 'of ' + V.vb.lastFolio;
   $('scrub').addEventListener('change', e => go(+e.target.value));
-  $('goto').addEventListener('submit', e => { e.preventDefault(); const v = +$('pageInput').value; if (Number.isFinite(v) && v >= 0) go(v); $('pageInput').blur(); });
+  $('goto').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = +$('pageInput').value;
+    if (Number.isFinite(v) && v >= 1) {
+      const at = V.vb.list.findIndex(item => !item.endpaper && folioOf(item) === v);
+      if (at >= 0) go(at);
+    }
+    $('pageInput').blur();
+  });
   $('pageInput').addEventListener('change', () => $('goto').requestSubmit());
 
   let start = null, swiped = false;

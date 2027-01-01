@@ -39,6 +39,8 @@ footer p{margin-bottom:4px}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;list-style:none;padding:0;margin:12px 0}
 .pages a{display:block;text-decoration:none}
 .pages .thumb{display:block;height:130px;background-size:cover;background-position:top;border:1px solid var(--blue)}
+.pages .thumb.joined{display:flex;background:none}
+.pages .thumb.joined span{flex:1;height:100%;background-size:cover;background-position:top}
 .pages a:hover .thumb{border-color:var(--red)}
 .pages span{display:block}
 

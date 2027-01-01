@@ -180,10 +180,56 @@ function showName(e) {
   if (/^\[.*\]$/.test(p)) return esc(clean(p)) + ' <span class="soft">(same account)</span>';
   return esc(doubt(p)) || '<span class="soft">Note</span>';
 }
-const pageLabel = p => p.written_page ? 'Page ' + p.written_page.replace(/\s*\(printed\)/, '').replace('[?]', '(?)') : (p.side === 'L' ? 'Left' : 'Right') + ' page, unnumbered';
 // These scans are one cover or one loose sheet, split into left and right halves.
 const WHOLE_IMAGES = new Set(['emmd01_001', 'emmd01_280', 'emmd01_281', 'emmd01_282', 'emmd01_284', 'emmd02_001', 'emmd02_252']);
 const isWholeImage = image => WHOLE_IMAGES.has(image);
+const PAGE_LABELS = {
+  'emmd01_001-L': 'Cover', 'emmd01_001-R': 'Cover',
+  'emmd01_002-L': 'Endpaper', 'emmd01_002-R': 'Endpaper',
+  'emmd01_003-L': 'Inside notes', 'emmd01_003-R': 'Inside notes',
+  'emmd01_004-L': 'Unnumbered',
+  'emmd01_027-L': 'Page 46 (?)',
+  'emmd01_277-L': 'Unnumbered', 'emmd01_277-R': 'Blank',
+  'emmd01_278-L': 'Blank', 'emmd01_278-R': 'Blank',
+  'emmd01_279-L': 'Blank', 'emmd01_279-R': 'Unnumbered',
+  'emmd01_280-L': 'Loose sheet', 'emmd01_280-R': 'Loose sheet',
+  'emmd01_281-L': 'Loose note', 'emmd01_281-R': 'Loose note',
+  'emmd01_282-L': 'Loose note', 'emmd01_282-R': 'Loose note',
+  'emmd01_283-L': 'Endpaper', 'emmd01_283-R': 'Endpaper',
+  'emmd01_284-L': 'Back cover', 'emmd01_284-R': 'Back cover',
+  'emmd02_001-L': 'Cover', 'emmd02_001-R': 'Cover',
+  'emmd02_002-L': 'Inside cover', 'emmd02_002-R': 'Flyleaf',
+  'emmd02_003-L': 'Flyleaf', 'emmd02_003-R': 'Blank leaf',
+  'emmd02_004-L': 'Unnumbered', 'emmd02_004-R': 'Unnumbered', 'emmd02_005-L': 'Unnumbered',
+  'emmd02_251-L': 'Back leaf', 'emmd02_251-R': 'Inside cover',
+  'emmd02_252-L': 'Back cover', 'emmd02_252-R': 'Back cover'
+};
+function folioOf(p) {
+  if (!p) return null;
+  if (p.key === 'emmd01_027-L') return 46;
+  const m = /^(\d+)/.exec(String(p.written_page || ''));
+  return m ? +m[1] : null;
+}
+function pageLabel(p) {
+  if (!p) return '';
+  if (p.written_page) return 'Page ' + p.written_page.replace(/\s*\(printed\)/, '').replace('[?]', '(?)');
+  return PAGE_LABELS[p.key] || 'Unnumbered';
+}
+function bookLeaves(book) {
+  const ps = pages.filter(p => p.book === book);
+  const out = [];
+  for (let i = 0; i < ps.length; i++) {
+    const p = ps[i], next = ps[i + 1];
+    if (isWholeImage(p.image) && p.side === 'L' && next && next.image === p.image && next.side === 'R') {
+      out.push({ ...p, whole: true, keys: [p.key, next.key] });
+      i++;
+    } else out.push(p);
+  }
+  return out;
+}
+function lastFolio(book) {
+  return pages.filter(p => p.book === book).reduce((n, p) => Math.max(n, folioOf(p) || 0), 0);
+}
 const where = e => `<a href="#/page/${e.page.key}/${e.id}">${esc(e.date ? longDate(e.date) : pageLabel(e.page))}</a>`;
 const crop = e => {
   const [w, h] = L.dims[e.page.image], y = e.box[1], b = Math.min(e.box[3], h - y);
@@ -245,15 +291,15 @@ ${f.map(x => `<p>Curious find: <a href="#/finds/${L.finds.indexOf(x) + 1}">${esc
 // ---------- lists ----------
 function viewPages(book, page) {
   if (book) return viewBookPages(book, page);
-  const emmd01Pages = pages.filter(p => p.book === 'emmd01').length;
-  const emmd02Pages = pages.filter(p => p.book === 'emmd02').length;
+  const emmd01Pages = lastFolio('emmd01');
+  const emmd02Pages = lastFolio('emmd02');
   main.innerHTML = `<h1>Books</h1>
 <div class="book-selector">
 <a class="book-item" href="#/book/emmd01">
 <img src="img/emmd01_cover_small.jpg" alt="Cover of ${BOOKS.emmd01.name}">
 <div>
 <h2>${BOOKS.emmd01.name}</h2>
-<p class="book-page-count">${emmd01Pages} pages</p>
+<p class="book-page-count">${emmd01Pages} numbered pages</p>
 <p>Click cover to view</p>
 </div>
 </a>
@@ -261,7 +307,7 @@ function viewPages(book, page) {
 <img src="img/emmd02_cover_small.jpg" alt="Cover of ${BOOKS.emmd02.name}">
 <div>
 <h2>${BOOKS.emmd02.name}</h2>
-<p class="book-page-count">${emmd02Pages} pages</p>
+<p class="book-page-count">${emmd02Pages} numbered pages</p>
 <p>Click cover to view</p>
 </div>
 </a>
@@ -276,9 +322,9 @@ function readingGuide() {
 function viewBookPages(book, page) {
   if (!BOOKS[book]) return viewMissing();
   page = Math.max(1, parseInt(page, 10) || 1);
-  const ps = pages.filter(p => p.book === book);
-  const scanned = new Set(ps.map(p => p.image)).size;
-  const totalEntries = ps.reduce((s, p) => s + p.list.length, 0);
+  const ps = bookLeaves(book);
+  const scanned = new Set(pages.filter(p => p.book === book).map(p => p.image)).size;
+  const totalEntries = pages.filter(p => p.book === book).reduce((s, p) => s + p.list.length, 0);
   const totalPages = ps.length;
   const pagesToShow = ps.slice((page - 1) * 50, page * 50);
   const start = (page - 1) * 50 + 1;
@@ -291,7 +337,7 @@ function viewBookPages(book, page) {
 ${page > 1 ? `<button data-page="${page - 1}" onclick="location.hash='#/pages/${book}/${page - 1}'">Previous</button>` : ''}
 ${end < totalPages ? `<button data-page="${page + 1}" onclick="location.hash='#/pages/${book}/${page + 1}'">Next</button>` : ''}
 </div>
-<ul class="pages">${pagesToShow.map(p => `<li><a href="#/page/${p.key}"><span class="thumb" style="background-image:url(img/${p.key}.jpg)"></span><span>${esc(pageLabel(p))}</span><span class="soft">${esc(monthName(p.month)) || 'Undated notes'}</span></a></li>`).join('')}</ul>`;
+<ul class="pages">${pagesToShow.map(p => `<li><a href="#/page/${p.key}">${p.whole ? `<span class="thumb joined"><span style="background-image:url(img/${p.keys[0]}.jpg)"></span><span style="background-image:url(img/${p.keys[1]}.jpg)"></span></span>` : `<span class="thumb" style="background-image:url(img/${p.key}.jpg)"></span>`}<span>${esc(pageLabel(p))}</span><span class="soft">${esc(monthName(p.month)) || 'Undated notes'}</span></a></li>`).join('')}</ul>`;
 }
 const findHtml = f => `<div class="find"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${f.guess ? `<p class="soft">${esc(f.guess)}</p>` : ''}<p class="refs">${f.entries.filter(k => byId[k]).map(k => `<a href="#/page/${byId[k].page.key}/${byId[k].id}">${esc((clean(byId[k].person) || 'Note') + (byId[k].date ? ', ' + longDate(byId[k].date) : ''))}</a>`).join('')}</p></div>`;
 const findsIndex = L.finds.map((f, index) => {
