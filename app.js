@@ -538,9 +538,9 @@ function viewDefinitions(part) {
 <nav class="definitions-tabs" aria-label="Definition categories">${tabs}</nav>
 <dl class="definitions-glossary" id="definitionsList">${body}</dl>
 <p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search. Try another word.</p></section>`;
-  setupDefinitionsSearch(selectedType);
+  setupDefinitionsSearch();
 }
-function setupDefinitionsSearch(selectedType) {
+function setupDefinitionsSearch() {
   const input = $('definitionsSearch');
   const items = [...document.querySelectorAll('#definitionsList .definition-item')];
   const letters = [...document.querySelectorAll('#definitionsList .definition-letter')];
