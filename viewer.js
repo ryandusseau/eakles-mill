@@ -349,8 +349,7 @@ function entryHTML(e, seen) {
   const who = e.pid ? '<button class="w who" data-person="' + e.pid + '">' + showName(e) + '</button>' : '<span class="who">' + showName(e) + '</span>';
   const sentence = entrySentence(e);
   const fallback = sentence.found ? '' : who;
-  const amount = e.amount != null ? money(e.amount) : '';
-  const meta = day || fallback || amount ? '<div class="meta"><span class="day">' + esc(day) + '</span>' + fallback + '<span class="amt">' + amount + '</span></div>' : '';
+  const meta = day || fallback ? '<div class="meta"><span class="day">' + esc(day) + '</span>' + fallback + '</div>' : '';
   return '<div class="entry" data-entry="' + esc(e.id) + '" role="button" tabindex="0" aria-pressed="false">' +
     meta +
     '<p class="say">' + sentence.html + '</p>' +
