@@ -438,13 +438,15 @@ function definitionGroupId(type) {
 }
 function viewDefinitions() {
   const grouped = DEFINITION_TYPES.map(type => ({ type, items: L.glossary.filter(g => definitionType(g) === type) })).filter(g => g.items.length);
-  const typeOptions = ['<option value="all">All types</option>', ...DEFINITION_TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`)].join('');
   const body = grouped.map(group => {
     const id = definitionGroupId(group.type);
-    return `<tr role="row" class="definition-group" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3"><button type="button" class="definition-group-toggle" aria-expanded="false" aria-controls="${id}"><span class="definition-chevron" aria-hidden="true"></span><span class="definition-group-title">${esc(group.type)}</span><span class="definition-group-count">${group.items.length}</span></button></th></tr>${group.items.map(definitionRow).join('')}`;
+    return `<tr role="row" class="definition-group" id="${id}" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3"><button type="button" class="definition-group-toggle" aria-expanded="false" aria-controls="${id}"><span class="definition-chevron" aria-hidden="true"></span><span class="definition-group-title">${esc(group.type)}</span><span class="definition-group-count">${group.items.length}</span></button></th></tr>${group.items.map(definitionRow).join('')}`;
   }).join('');
+  const chips = [`<button type="button" class="definitions-chip" data-type="all" aria-pressed="true">All <span>${L.glossary.length}</span></button>`, ...grouped.map(group => `<button type="button" class="definitions-chip" data-type="${esc(group.type)}" aria-pressed="false">${esc(group.type)} <span>${group.items.length}</span></button>`)].join('');
   main.innerHTML = `<h1>Definitions</h1><section class="definitions-list" aria-label="Definitions">
-<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><label class="definitions-type-label" for="definitionsType">Type</label><select id="definitionsType" aria-controls="definitionsTable">${typeOptions}</select><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div><table class="definitions-table definitions-collapsed" id="definitionsTable" role="table">
+<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div>
+<div class="definitions-types" role="group" aria-label="Definition types">${chips}</div>
+<table class="definitions-table definitions-collapsed" id="definitionsTable" role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Term</th><th scope="col" role="columnheader">Definition</th><th scope="col" role="columnheader">Notes and sources</th></tr></thead>
 <tbody role="rowgroup">${body}</tbody>
 </table><p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search or type. Try another word or type.</p></section>`;
@@ -452,14 +454,14 @@ function viewDefinitions() {
 }
 function setupDefinitionsSearch() {
   const input = $('definitionsSearch');
-  const typeSelect = $('definitionsType');
+  const chips = [...document.querySelectorAll('.definitions-chip')];
   const rows = [...document.querySelectorAll('#definitionsTable tbody tr.definition-row')];
   const groups = [...document.querySelectorAll('#definitionsTable tbody tr.definition-group')];
   const expanded = new Set();
+  let type = 'all';
   function apply() {
     const query = input.value.trim().toLowerCase();
     const parts = query.split(/\s+/).filter(Boolean);
-    const type = typeSelect.value;
     let count = 0, shown = 0, anyExpanded = false;
     const matchesByType = new Map();
     rows.forEach(row => {
@@ -470,6 +472,7 @@ function setupDefinitionsSearch() {
         matchesByType.set(row.dataset.type, (matchesByType.get(row.dataset.type) || 0) + 1);
       }
     });
+    chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.type === type)));
     groups.forEach(group => {
       const matches = matchesByType.get(group.dataset.type) || 0;
       const open = matches > 0 && expanded.has(group.dataset.type);
@@ -502,10 +505,12 @@ function setupDefinitionsSearch() {
     });
   });
   input.addEventListener('input', apply);
-  typeSelect.addEventListener('change', () => {
-    if (typeSelect.value !== 'all') expanded.add(typeSelect.value);
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    type = chip.dataset.type;
+    if (type === 'all') expanded.clear();
+    else { expanded.clear(); expanded.add(type); }
     apply();
-  });
+  }));
   apply();
 }
 let worldState = { query: '', year: 'all', sort: 'oldest', page: 1 };

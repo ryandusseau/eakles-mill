@@ -121,14 +121,18 @@ body{padding:0}
 .definitions-search,.people-search,.finds-search{margin:16px 0 4px}
 .definitions-search label,.people-search label,.finds-search label{display:block;font-size:16px;font-weight:700;margin-bottom:5px}
 .definitions-search-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
-#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch,#definitionsType{width:100%;max-width:440px;min-height:42px;padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--faded);border-radius:3px;font-size:16px}
-#definitionsType{max-width:240px}
-.definitions-search-row .definitions-type-label{display:inline;margin:0;font-size:16px;font-weight:700}
+#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch{width:100%;max-width:440px;min-height:42px;padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--faded);border-radius:3px;font-size:16px}
+.definitions-types{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.definitions-chip{min-height:42px;padding:8px 12px;background:var(--paper);color:var(--ink);border:1px solid var(--faded);border-radius:3px;font-size:16px}
+.definitions-chip span{color:var(--faded);font-variant-numeric:tabular-nums}
+.definitions-chip:hover,.definitions-chip:focus-visible{border-color:var(--red);background:rgba(153,56,47,.08)}
+.definitions-chip[aria-pressed=true]{border-color:var(--red);background:rgba(153,56,47,.12);color:var(--ink);font-weight:700}
+.definitions-chip[aria-pressed=true] span{color:var(--ink)}
 #definitionsCount{font-size:15px}
 .definitions-list table.definitions-table[hidden],.definitions-table tbody tr[hidden],#definitionsEmpty[hidden]{display:none!important}
 .definitions-list p.definitions-empty{max-width:none;margin:14px 0;padding:24px 14px;text-align:center;border-block:1px solid var(--blue);color:var(--faded)}
 #definitionsEmpty[hidden]{display:none}
-@media(max-width:760px){#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch,#definitionsType{max-width:none}}
+@media(max-width:760px){#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch{max-width:none}}
 .definitions-list{margin-top:18px}
 .reading-guide{width:100%;max-width:740px;margin:48px auto 0;padding-top:32px;border-top:3px double var(--red)}
 .reading-guide>h2{margin-top:0;text-align:center}
