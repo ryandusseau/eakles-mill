@@ -211,6 +211,8 @@ body.zoom-open{overflow:hidden}
 .viewer .entry .meta .who{font-size:14px;color:var(--ink)}
 .viewer .entry .say{margin:0;font-size:16px;line-height:1.4}
 .viewer .entry.selected{background:#f1d98e;box-shadow:inset 3px 0 0 var(--red)}
+.viewer .entry[data-entry]:hover{background:rgba(255,215,70,.13)}
+.viewer .entry.selected:hover{background:#f1d98e;box-shadow:inset 3px 0 0 var(--red)}
 .viewer .w{padding:0;border:0;border-bottom:1px dotted var(--red);background:none;color:inherit;font:inherit;cursor:pointer}
 .viewer .w:hover{background:var(--mark,#d8a93655)}
 .viewer .more{margin-top:6px;padding:6px 4px 2px 0;border-left:0;font-size:14px;cursor:default}
