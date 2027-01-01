@@ -43,6 +43,7 @@
 .viewer .arrow{font-size:23px!important;line-height:1}
 .viewer input[type=range]{flex:1;min-width:120px;accent-color:#d8b77b}
 .viewer input[type=number]{width:132px;background:transparent;border:1px solid #9c8069;border-radius:4px;padding:4px;font-size:14px;text-align:center}
+.viewer #pageInput::placeholder{color:inherit;opacity:1}
 .viewer .jump{position:relative}
 .viewer summary{cursor:pointer;padding:5px 8px;list-style:none;white-space:nowrap}
 .viewer summary::-webkit-details-marker{display:none}
