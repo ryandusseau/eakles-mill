@@ -163,17 +163,22 @@ function imgTag(key, alt) {
   const src = scanSrc(key);
   return '<img draggable="false" src="' + src + '" data-src="' + src + '" alt="' + esc(alt) + '">';
 }
-function regions(p) {
+function regions(p, half) {
   const H = L.dims[p.image][1];
+  const side = half ? ' half-' + half.toLowerCase() : '';
   return p.list.map(e => {
     const top = e.box[1] / H * 100, h = Math.min(e.box[3], H - e.box[1]) / H * 100;
-    return '<div class="region" data-entry="' + esc(e.id) + '" style="top:' + top.toFixed(3) + '%;height:' + h.toFixed(3) + '%"></div>';
+    return '<div class="region' + side + '" data-entry="' + esc(e.id) + '" style="top:' + top.toFixed(3) + '%;height:' + h.toFixed(3) + '%"></div>';
   }).join('');
 }
 function scanHTML(p, side) {
   if (p.whole) {
-    const halves = p.keys.map(k => '<div class="scan-half">' + imgTag(k, 'Original scan of ' + k) + '</div>').join('');
-    return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap joined">' + halves + regions(p) + '</div></div></div>';
+    const halves = p.keys.map(k => {
+      const half = k.endsWith('-R') ? 'R' : 'L';
+      const list = p.list.filter(e => e.page && e.page.key === k);
+      return '<div class="scan-half">' + imgTag(k, 'Original scan of ' + k) + '</div>' + regions({ image: p.image, list }, half);
+    }).join('');
+    return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap joined">' + halves + '</div></div></div>';
   }
   return '<div class="page ' + side + ' scan-page"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(p.key, 'Original scan of ' + p.key) + regions(p) + '</div></div></div>';
 }
@@ -575,7 +580,7 @@ function update() {
   $('scrub').value = V.current;
   $('pageInput').value = folio == null ? '' : String(folio);
   $('pageInput').placeholder = folio == null ? spreadMark(item) : '';
-  $('total').textContent = (folio == null ? spreadMark(item) + ' · ' : '') + 'of ' + V.vb.lastFolio;
+  $('total').textContent = 'of ' + V.vb.lastFolio;
   fitViewer();
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
 }
@@ -882,12 +887,13 @@ function setupViewer() {
       }
     };
     positionZoom();
-    const zoomImage = clone.querySelector('img');
-    if (zoomImage && (!zoomImage.complete || !zoomImage.naturalWidth)) {
-      zoomImage.addEventListener('load', () => {
-        if (!overlay.hidden && clone.isConnected) positionZoom();
-      }, { once: true });
-    }
+    clone.querySelectorAll('img').forEach(zoomImage => {
+      if (!zoomImage.complete || !zoomImage.naturalWidth) {
+        zoomImage.addEventListener('load', () => {
+          if (!overlay.hidden && clone.isConnected) positionZoom();
+        }, { once: true });
+      }
+    });
     panel.focus({ preventScroll: true });
   });
   const overlay = $('zoomOverlay');
