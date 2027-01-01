@@ -137,6 +137,7 @@ body{padding:0}
 .definitions-list{margin-top:8px}
 .reading-guide{width:100%;max-width:740px;margin:48px auto 0;padding-top:32px;border-top:3px double var(--red)}
 .reading-guide>h2{margin-top:0;text-align:center}
+.reading-guide>h3{max-width:68ch;margin:28px auto 8px;text-align:left}
 .reading-guide>p{max-width:68ch;margin-left:auto;margin-right:auto;text-align:left;text-wrap:pretty}
 .reading-guide .crop{margin:18px auto 14px}
 .reading-guide>.refs{justify-content:center;text-align:center;margin-bottom:0}

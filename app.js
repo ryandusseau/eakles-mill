@@ -268,7 +268,19 @@ ${readingGuide()}`;
 function readingGuide() {
   const ex = byId['emmd01_017-R11'];
   return ex ? `<section class="reading-guide" id="how-to-read" aria-labelledby="how-to-read-title"><h2 id="how-to-read-title">How to read an entry</h2><p>Nearly every entry has Dr or Cr after the name. <b>Dr means debtor, not doctor:</b> the person owes the mill, and the next line starts with "To". <b>Cr means creditor:</b> the mill owes them, or they paid something off, and the next line starts with "By".</p>
-<p>This entry seems to use Dr both ways. It reads "Dr Robert Kenedy Dr". The first probably means doctor, the second debtor.</p>${crop(ex)}<p class="refs"><a href="#/page/${ex.page.key}/${ex.id}">See it on the page</a></p></section>` : '';
+<p>This entry seems to use Dr both ways. It reads "Dr Robert Kenedy Dr". The first probably means doctor, the second debtor.</p>${crop(ex)}<p class="refs"><a href="#/page/${ex.page.key}/${ex.id}">See it on the page</a></p>
+<h3>How a page is laid out</h3>
+<p>The two books are written in the same kind of hand, but they are not laid out the same way.</p>
+<h3>The day book, 1856 to 1859</h3>
+<p>A page usually begins with <b>Ld</b>, then the place and the date, and a page number in the corner. Ld is probably short for Laus Deo, Latin for "praise God," an old heading in merchants' books.</p>
+<p>On the left of most entries there is a double stroke, like two slanted lines. This most likely marks that the entry was posted: copied from this day book into the customer's account in the ledger. A few marks are lighter, or only a single stroke. That may be an unfinished mark, or only a change in the pen.</p>
+<p>Beside each entry are two numbers, one above the other. The upper number is the day of the month, matching the date at the top of the page. The lower number is most likely the ledger page, called a folio, where that person's account was kept. It is the number shown as an account on a person's page. The same person can have a new lower number later in the book, which fits a new ledger page.</p>
+<p>The amount is written at the right. Dollars and cents sit side by side, as in 56 00 for $56.00. A ditto mark, like a small quotation mark, means the same as the line or the day above. A line drawn through an entry means it was crossed out.</p>
+<p class="refs"><a href="#/page/emmd01_006-L">See a day-book page</a></p>
+<h3>The mill sale book, 1877 to 1882</h3>
+<p>This later book has printed page numbers. The day is usually written once, as a single number, and the entries under it often use ditto marks instead of writing the day again. There is usually no lower page number beside the entry.</p>
+<p>The marks on the left look more like a hash or a cross than the double strokes in the day book. Amounts sit in ruled columns for dollars and cents. Some entries are crossed out, sometimes with the left-hand mark crossed as well.</p>
+<p class="refs"><a href="#/page/emmd02_006-L">See a mill sale book page</a></p></section>` : '';
 }
 function viewBookPages(book, page) {
   if (!BOOKS[book]) return viewMissing();
