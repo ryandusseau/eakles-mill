@@ -230,39 +230,6 @@ function viewPerson(id) {
 }
 
 // ---------- reading view ----------
-let view = null;
-function viewPage(key, eid) {
-  const n = pages.findIndex(p => p.key === key), p = pages[n]; if (!p) return viewMissing();
-  const [, H] = L.dims[p.image], seen = new Set(), prev = pages[n - 1] && pages[n - 1].book === p.book ? pages[n - 1] : null, next = pages[n + 1] && pages[n + 1].book === p.book ? pages[n + 1] : null;
-  const world = L.history.filter(h => !h.timelineOnly && p.month && h.from <= p.month && p.month <= h.to);
-  main.innerHTML = `<div class="bar"><span>${prev ? `<a href="#/page/${prev.key}">Previous</a>` : ''}</span>
-<div class="seg" role="group" aria-label="View"><button data-v="read">Reading</button><button data-v="scan">Original</button><button data-v="both">Side by side</button></div>
-<span>${next ? `<a href="#/page/${next.key}">Next</a>` : ''}</span></div>
-<div class="reader" data-view="read"><section class="read" aria-label="Reading">
-<h1 class="head">${[].concat(p.heading).map(h => esc(doubt(h))).join('<br>') || esc(pageLabel(p))}</h1>
-<p class="soft" style="text-align:center;max-width:none">${esc([pageLabel(p), monthName(p.month)].filter(Boolean).join(', '))}. Scan ${p.image}.</p>
-<div id="list">${p.list.map(e => `<article class="e" data-id="${e.id}"><button class="top" aria-expanded="false"><span class="d">${esc(doubt(e.day))}${e.badDate && !e.date && !String(doubt(e.day)).includes('(?)') ? ' (?)' : ''}</span><b>${showName(e)}</b><span class="m">${e.amount != null ? money(e.amount) : ''}</span></button>
-<p class="say">${withWords(e.plain, seen)}</p><div class="more" hidden>${more(e)}</div></article>`).join('')}</div>
-${[].concat(p.flags || []).length ? `<div class="note soft">${[].concat(p.flags).map(f => `<p>${esc(doubt(f))}</p>`).join('')}</div>` : ''}
-${world.map(h => `<aside class="note"><h3>Meanwhile: ${esc(h.title)}</h3><p>${esc(h.ledger)}</p><p>${esc(h.history)}</p><p class="soft">${esc(h.link)} <a href="${esc(h.sources[0])}">Source</a></p></aside>`).join('')}
-</section><section class="scan" aria-label="Original page"><div class="img"><img src="img/${p.key}.jpg" width="1000" height="${Math.round(1000 * H / L.dims[p.image][0])}" alt="The original handwritten page"><div class="hl" hidden></div></div></section></div>`;
-  const reader = main.querySelector('.reader'), hl = main.querySelector('.hl'), scan = main.querySelector('.scan');
-  let now; const setView = v => { now = v; reader.dataset.view = v; main.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
-  main.querySelectorAll('.seg button').forEach(b => b.onclick = () => { view = b.dataset.v; setView(view); }); setView(view || (innerWidth < 760 ? 'read' : 'both'));
-  const pick = (id, open, move) => {
-    main.querySelectorAll('.e').forEach(a => { const on = open && a.dataset.id === id; a.classList.toggle('on', on); a.querySelector('.top').setAttribute('aria-expanded', on); a.querySelector('.more').hidden = !on; });
-    const e = p.list.find(x => x.id === id); hl.hidden = !open; if (!open || !e) return;
-    hl.style.top = e.box[1] / H * 100 + '%'; hl.style.height = Math.min(e.box[3], H - e.box[1]) / H * 100 + '%';
-    if (now === 'both') scan.scrollTop = Math.max(0, hl.offsetTop - 60);
-    if (move) main.querySelector(`.e[data-id="${id}"]`).scrollIntoView({ block: 'center' });
-  };
-  main.querySelectorAll('.e .top').forEach(b => b.onclick = () => pick(b.parentNode.dataset.id, b.getAttribute('aria-expanded') !== 'true'));
-  main.querySelector('.scan img').onclick = ev => {
-    const y = ev.offsetY / ev.target.clientHeight * H, hits = p.list.filter(e => y >= e.box[1] && y <= e.box[1] + e.box[3]);
-    if (hits.length) pick(hits[hits.length - 1].id, true, now === 'both');
-  };
-  if (eid) pick(eid, true, true);
-}
 function more(e) {
   const f = findsFor(e.key);
   return `<p class="own">${e.lines.map(ownLine).join('\n')}</p>
@@ -295,7 +262,7 @@ function viewPages(book, page) {
 </div>
 </a>
 </div>
-<div id="pagesContainer"></div>${readingGuide()}`;
+${readingGuide()}`;
 }
 function readingGuide() {
   const ex = byId['emmd01_017-R11'];
