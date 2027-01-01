@@ -3,7 +3,7 @@
 // One spread per ledger page: plain-English entries on the left, the scan on the right.
 // A cover or loose sheet scanned as one object is shown whole, with its two halves side by side.
 const VIEWER_BOOKS = {
-  emmd01: { endL: 'emmd01_002-L', endR: 'emmd01_002-R', endLabel: 'Front endpapers' },
+  emmd01: { endL: 'emmd01_002-L', endR: 'emmd01_002-R', endLabel: 'Front endpapers', backL: 'emmd01_283-L', backR: 'emmd01_283-R', backLabel: 'Back endpapers' },
   emmd02: { endL: 'emmd02_002-L', endR: 'emmd02_002-R', endLabel: 'Inside front cover and flyleaf' }
 };
 const viewerBooks = {};
@@ -26,6 +26,13 @@ function viewerBook(book) {
       continue;
     }
     list.push(p);
+  }
+  const back = [cfg.backL, cfg.backR].filter(k => all.some(p => p.key === k));
+  if (back.length === 2) {
+    const at = list.findIndex(p => p.key === back[0]);
+    if (at >= 0 && list[at + 1] && list[at + 1].key === back[1]) {
+      list.splice(at, 2, { endpaper: true, keys: back, label: cfg.backLabel || 'Back endpapers', key: back[0] });
+    }
   }
   const months = [];
   list.forEach((p, i) => {
@@ -164,7 +171,7 @@ function scanHTML(p, side) {
 }
 function endScan(key, side) {
   if (!key) return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap" style="height:100%;background:#e3dac3"></div></div></div>';
-  return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(key, 'Inside front of the book, ' + side + ' side') + '</div></div></div>';
+  return '<div class="page ' + side + ' scan-page endpaper"><div class="scan-scroll"><div class="scan-wrap">' + imgTag(key, 'Endpaper, ' + side + ' side') + '</div></div></div>';
 }
 // Locate the entry's own person in the plain-language sentence.
 const NAME_TITLES = new Set(['dr','doctor','doc','mr','mrs','miss','ms','widow','wid','rev','capt','col','sir','the','old','young']);
