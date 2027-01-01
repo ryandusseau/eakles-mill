@@ -101741,7 +101741,7 @@ images:[{
                                       }
                                   ],
                         "flags":  [
-                                      "The wheat went to the other mill, at \u0027Ante Eatam\u0027, not to Eakles Mill. Less the 420 bushels 49 pounds charged above, 145 bushels 45 pounds were left.",
+                                      "The wheat went to the other mill, at \u0027Ante Eatam\u0027, not to Eakle\u0027s Mill. Less the 420 bushels 49 pounds charged above, 145 bushels 45 pounds were left.",
                                       "The account number is written over another and looks more like 48; 43 is taken from the next page (emmd01_119)."
                                   ]
                     },
@@ -241455,7 +241455,7 @@ images:[{
                                       "long and dont get the mumps",
                                       "\u0026c Martin. L. Gouff"
                                   ],
-                        "plain":  "Martin L. Gouff wrote at Eakles Mills on February 23, 1876: \u0027This is next to the last day for me in this mill at this place. On the twenty-eighth of this month I am going to Illinois, if I live that long and don\u0027t get the mumps, etc.\u0027",
+                        "plain":  "Martin L. Gouff wrote at Eakle\u0027s Mill on February 23, 1876: \u0027This is next to the last day for me in this mill at this place. On the twenty-eighth of this month I am going to Illinois, if I live that long and don\u0027t get the mumps, etc.\u0027",
                         "items":  [
 
                                   ],
