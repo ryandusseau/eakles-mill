@@ -42,8 +42,7 @@
 .viewer .controls button:hover:not(:disabled){background:#ffffff1a}
 .viewer .arrow{font-size:23px!important;line-height:1}
 .viewer input[type=range]{flex:1;min-width:120px;accent-color:#d8b77b}
-.viewer input[type=number],.viewer #pageInput{width:132px;background:transparent;border:1px solid #9c8069;border-radius:4px;padding:4px;font-size:14px;text-align:center;color:inherit}
-.viewer #pageInput::placeholder{color:inherit;opacity:1}
+.viewer #pageInput{width:132px;background:transparent;border:1px solid #9c8069;border-radius:4px;padding:4px;font-size:14px;text-align:center;color:inherit}
 .viewer .page-picker{position:relative}
 .viewer .page-list{position:absolute;bottom:calc(100% + 8px);right:0;width:min(340px,calc(100vw - 16px));max-height:min(50vh,360px);overflow:auto;overscroll-behavior:contain;background:var(--paper);color:var(--ink);border-radius:5px;box-shadow:0 10px 35px #0009;padding:6px;z-index:30;text-align:left}
 .viewer .page-option{display:flex;justify-content:space-between;gap:12px;padding:6px;border-bottom:1px solid #d8cfb8;cursor:pointer}
@@ -51,12 +50,8 @@
 .viewer .page-option.current{font-weight:700}
 .viewer .page-option.active,.viewer .page-option:hover{background:#f1d98e}
 .viewer .page-list-empty{padding:8px;color:var(--faded)}
-.viewer .jump{position:relative}
 .viewer summary{cursor:pointer;padding:5px 8px;list-style:none;white-space:nowrap}
 .viewer summary::-webkit-details-marker{display:none}
-.viewer .menu{position:absolute;bottom:calc(100% + 14px);right:0;width:min(320px,90vw);max-height:60vh;overflow:auto;background:var(--paper);color:var(--ink);border-radius:5px;box-shadow:0 10px 35px #0009;padding:12px;z-index:20}
-.viewer .menu h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--red);margin:8px 8px 4px;font-weight:400}
-.viewer .menu button{display:flex;justify-content:space-between;width:100%;text-align:left;border-bottom:1px solid #d8cfb8;border-radius:0}
 .viewer .body-closed footer .controls [data-need],.viewer.closed .controls [data-need]{visibility:hidden}
 .viewer .help{font-size:12px;color:#cdbd9f;margin:0}
 .viewer [hidden]{display:none!important}
@@ -209,10 +204,6 @@ body.zoom-open{overflow:hidden}
 .viewer .stage{padding:10px 18px 18px}
 .viewer .book{--h:min(720px,calc(100vh - 250px))}
 .viewer .help{text-align:center}
-.viewer .menu{max-height:min(60vh,520px);width:min(380px,92vw)}
-.viewer .menu button{gap:12px;padding:4px 6px}
-.viewer .menu button span:last-child{color:var(--faded);white-space:nowrap}
-.viewer .menu button.current{font-weight:700}
 .viewer .scan-page img.missing{visibility:hidden}
 .viewer .scan-missing{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--faded);font-size:14px;text-align:center;padding:20px}
 .viewer .scan-page{position:relative}

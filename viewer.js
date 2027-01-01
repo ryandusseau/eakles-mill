@@ -34,14 +34,8 @@ function viewerBook(book) {
       list.splice(at, 2, { endpaper: true, keys: back, label: cfg.backLabel || 'Back endpapers', key: back[0] });
     }
   }
-  const months = [];
-  list.forEach((p, i) => {
-    if (p.endpaper) return;
-    const label = monthName(p.month) || 'Undated pages';
-    if (!months.length || months[months.length - 1].label !== label) months.push({ label, start: i });
-  });
   const last = pages.filter(p => p.book === book).reduce((n, p) => Math.max(n, folioOf(p) || 0), 0);
-  return viewerBooks[book] = { book, list, months, ends, lastFolio: last };
+  return viewerBooks[book] = { book, list, lastFolio: last };
 }
 function spreadMark(item) {
   if (!item) return '';
@@ -77,7 +71,6 @@ function viewerShell(book) {
 '<button data-need id="next" class="arrow" title="Next page" aria-label="Next page">›</button>' +
 '<button data-need id="last" class="arrow" title="Last page" aria-label="Skip to back of book">»</button>' +
 '<form data-need id="goto" class="page-picker" style="white-space:nowrap"><label for="pageInput">Page</label> <input id="pageInput" type="text" value="" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pageList" aria-label="Page number or label" autocomplete="off" spellcheck="false"> <span id="total"></span><div id="pageList" class="page-list" role="listbox" aria-label="Pages" hidden></div></form>' +
-'<details class="jump" data-need id="contents"><summary>Contents ▴</summary><div class="menu" id="menu"></div></details>' +
 '<button id="closeBook" hidden>Close book</button>' +
 '</nav>' +
 '<p class="help">Use the page edges, arrow keys, Home and End, or swipe to turn pages. Select an entry on either side to highlight it.</p>' +
@@ -107,7 +100,6 @@ function viewViewer(book, index, eid, open) {
   V = { book, vb, root: $('viewer'), current: 0, opened: false, active: null, timer: null, openTimer: null, selected: null, want: eid || null, turn: 0 };
   V.bookEl = $('book');
   setupViewer();
-  buildMenu();
   fitViewer();
   if (open) openAt(index, false); else showClosed(vb.list.findIndex(p => p.endpaper));
   fitViewer();
@@ -580,7 +572,6 @@ function update() {
   if (!pickerOpen()) $('pageInput').value = item ? spreadMark(item) : '';
   $('total').textContent = 'of ' + V.vb.lastFolio;
   fitViewer();
-  $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
 }
 function finish() {
   if (!V) return;
@@ -622,7 +613,7 @@ function closeBook() {
   clearTimeout(V.openTimer); V.bookEl.classList.remove('opening');
   finish();
   showClosed();
-  $('contents').removeAttribute('open');
+  closePicker(false);
   $('cover').focus({ preventScroll: true });
 }
 function go(i, keepWant) {
@@ -754,35 +745,6 @@ function choosePage(i) {
   else go(i);
   if ($('pageInput')) $('pageInput').value = spreadMark(V.vb.list[V.current]);
 }
-function buildMenu() {
-  const menu = $('menu');
-  const add = (title, items) => {
-    if (!items.length) return;
-    const h = document.createElement('h2'); h.textContent = title; menu.append(h);
-    items.forEach(it => {
-      const b = document.createElement('button');
-      b.dataset.i = it.i; if (it.eid) b.dataset.eid = it.eid;
-      b.innerHTML = '<span>' + esc(it.label) + '</span><span>' + esc(it.note ?? it.i) + '</span>';
-      b.onclick = () => {
-        $('contents').removeAttribute('open');
-        V.want = it.eid || null;
-        if (!V.opened) openAt(it.i, true);
-        else if (it.i === V.current) { applyWanted(); updateUrl(); }
-        else go(it.i, true);
-      };
-      menu.append(b);
-    });
-  };
-  add('Months', [{ label: spreadMark(V.vb.list[0]), i: 0, note: spreadMark(V.vb.list[0]) }, ...V.vb.months.map(m => ({ label: m.label, i: m.start, note: spreadMark(V.vb.list[m.start]) }))]);
-  const finds = L.finds.filter(f => f.entries.some(k => byId[k] && byId[k].page.book === V.book));
-  add('Curious finds', finds.map(f => {
-    const k = f.entries.find(k => byId[k] && byId[k].page.book === V.book);
-    const e = byId[k], p = e.page;
-    const i = V.vb.list.findIndex(item => item.key === p.key || (item.keys && item.keys.includes(p.key)));
-    return { label: f.title, i, eid: e.id, note: monthName(p.month) || pageLabel(p) };
-  }).filter(x => x.i >= 0));
-}
-
 function clearSelection() {
   $('spread').querySelectorAll('.selected').forEach(e => { e.classList.remove('selected'); if (e.matches('.entry')) e.setAttribute('aria-pressed', 'false'); });
   $('spread').querySelectorAll('.more').forEach(m => m.hidden = true);
@@ -1080,15 +1042,10 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     go(e.key === 'Home' ? 0 : V.vb.list.length - 1);
   }
-  if (e.key === 'Escape') {
-    if (pickerOpen()) { e.preventDefault(); closePicker(true); }
-    $('contents').removeAttribute('open');
-  }
+  if (e.key === 'Escape' && pickerOpen()) { e.preventDefault(); closePicker(true); }
 }, true);
 document.addEventListener('click', e => {
   if (!viewerActive()) return;
-  const c = $('contents');
-  if (c && !c.contains(e.target)) c.removeAttribute('open');
   const picker = $('goto');
   if (pickerOpen() && picker && !picker.contains(e.target)) closePicker(true);
 });
