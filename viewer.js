@@ -78,7 +78,7 @@ function viewViewer(book, index, eid, open) {
   document.querySelector('.wrap').classList.add('viewer-mode');
   main.innerHTML = viewerShell(book);
   const vb = viewerBook(book);
-  V = { book, vb, root: $('viewer'), current: 0, opened: false, active: null, timer: null, openTimer: null, selected: null, want: eid || null };
+  V = { book, vb, root: $('viewer'), current: 0, opened: false, active: null, timer: null, openTimer: null, selected: null, want: eid || null, turn: 0 };
   V.bookEl = $('book');
   setupViewer();
   buildMenu();
@@ -92,6 +92,7 @@ function leaveViewer() {
   closeZoom(true);
   if ($('zoomOverlay')) $('zoomOverlay').remove();
   clearTimeout(V.timer); clearTimeout(V.openTimer);
+  V.turn++;
   nearbyScans.clear();
   V = null;
   document.querySelector('.wrap').classList.remove('viewer-mode');
@@ -402,15 +403,12 @@ function revealScan(im) {
   if (!im || im.classList.contains('ready')) return;
   const src = im.getAttribute('src') || im.dataset.src;
   if (src && !im.getAttribute('src')) im.setAttribute('src', src);
-  const apply = () => {
-    if (!im.naturalWidth) return;
-    const done = () => { if (im.naturalWidth) im.classList.add('ready'); };
-    if (im.decode) im.decode().then(done, done);
-    else done();
-  };
+  const show = () => { if (im.naturalWidth) im.classList.add('ready'); };
   if (src) preloadScan(src);
-  if (im.complete) apply();
-  else im.addEventListener('load', apply, { once: true });
+  // Already-complete scans, including cached ones, must stay visible.
+  if (im.complete && im.naturalWidth > 0) { show(); return; }
+  im.addEventListener('load', show, { once: true });
+  queueMicrotask(() => { if (im.complete && im.naturalWidth > 0) show(); });
 }
 function loadNearby() {
   if (!V) return;
@@ -426,6 +424,15 @@ function loadNearby() {
   });
   want.forEach(preloadScan);
   [...nearbyScans.keys()].forEach(src => { if (!want.has(src)) nearbyScans.delete(src); });
+}
+function spreadScanSrcs(index) {
+  const p = V.vb.list[index];
+  if (!p) return [];
+  if (p.endpaper) return p.keys.filter(Boolean).map(scanSrc);
+  return [scanSrc(p.key)];
+}
+function decodeScan(src) {
+  return preloadScan(src).ready;
 }
 
 let shared, sharedThumb, scrollBook = null;
@@ -535,9 +542,11 @@ function update() {
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
 }
 function finish() {
+  if (!V) return;
+  const flipping = !!V.active || !!V.timer;
   if (V.timer) { clearTimeout(V.timer); V.timer = null; }
   if (V.active) { V.active.remove(); V.active = null; }
-  render();
+  if (flipping) render();
 }
 function finishOpen() {
   if (!V || !V.opened) return;
@@ -568,6 +577,7 @@ function openAt(target, animate) {
 const animateOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
 function closeBook() {
   if (!V) return;
+  V.turn++;
   clearTimeout(V.openTimer); V.bookEl.classList.remove('opening');
   finish();
   showClosed();
@@ -580,27 +590,34 @@ function go(i, keepWant) {
   if (book.classList.contains('opening')) finishOpen();
   i = Math.max(0, Math.min(V.vb.list.length - 1, Math.floor(i)));
   if (!V.opened) { openAt(i, true); return; }
-  finish();
+  if (V.active || V.timer) finish();
   if (!keepWant) V.want = null;
   V.selected = null;
   if (i === V.current) { update(); applyWanted(); updateUrl(); return; }
-  const old = V.current, target = i; V.current = target; update();
-  if (!animateOK()) { render(); updateUrl(); return; }
-  const forward = target > old;
-  const leaf = document.createElement('div'); leaf.className = 'flip';
-  if (forward) {
-    leaf.innerHTML = '<div class="face">' + pageHTML(old, 'right') + '</div><div class="face back">' + pageHTML(target, 'left') + '</div>';
-    $('spread').innerHTML = pageHTML(old, 'left') + pageHTML(target, 'right');
-  } else {
-    leaf.innerHTML = '<div class="face">' + pageHTML(target, 'right') + '</div><div class="face back">' + pageHTML(old, 'left') + '</div>';
-    $('spread').innerHTML = pageHTML(target, 'left') + pageHTML(old, 'right');
-  }
-  shared.hidden = true; scrollBook = null; $('zoomButton').hidden = true;
-  book.insertBefore(leaf, $('edgePrev')); V.active = leaf;
-  loadNearby();
-  leaf.animate([{ transform: forward ? 'rotateY(0deg)' : 'rotateY(-180deg)' }, { transform: forward ? 'rotateY(-180deg)' : 'rotateY(0deg)' }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
-  V.timer = setTimeout(() => { finish(); updateUrl(); }, 570);
-  updateUrl();
+  const old = V.current, target = i;
+  const token = ++V.turn;
+  const startTurn = () => {
+    if (!viewerActive() || !V.opened || V.turn !== token) return;
+    V.current = target; update();
+    if (!animateOK()) { render(); updateUrl(); return; }
+    const forward = target > old;
+    const leaf = document.createElement('div'); leaf.className = 'flip';
+    if (forward) {
+      leaf.innerHTML = '<div class="face">' + pageHTML(old, 'right') + '</div><div class="face back">' + pageHTML(target, 'left') + '</div>';
+      $('spread').innerHTML = pageHTML(old, 'left') + pageHTML(target, 'right');
+    } else {
+      leaf.innerHTML = '<div class="face">' + pageHTML(target, 'right') + '</div><div class="face back">' + pageHTML(old, 'left') + '</div>';
+      $('spread').innerHTML = pageHTML(target, 'left') + pageHTML(old, 'right');
+    }
+    shared.hidden = true; scrollBook = null; $('zoomButton').hidden = true;
+    book.insertBefore(leaf, $('edgePrev')); V.active = leaf;
+    loadNearby();
+    leaf.animate([{ transform: forward ? 'rotateY(0deg)' : 'rotateY(-180deg)' }, { transform: forward ? 'rotateY(-180deg)' : 'rotateY(0deg)' }], { duration: 550, easing: 'ease-in-out', fill: 'forwards' });
+    V.timer = setTimeout(() => { finish(); updateUrl(); }, 570);
+    updateUrl();
+  };
+  const srcs = [...new Set([...spreadScanSrcs(old), ...spreadScanSrcs(target)])];
+  Promise.all(srcs.map(decodeScan)).then(startTurn, startTurn);
 }
 const vnext = () => { if (!V) return; V.opened ? go(V.current + 1) : openAt(V.vb.list.findIndex(p => p.endpaper), true); };
 const vprev = () => { if (V && V.opened) go(V.current - 1); };
