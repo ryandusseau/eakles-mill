@@ -89,8 +89,16 @@ body{padding:0}
 .definitions-table thead th:last-child{width:29%}
 .definitions-table tbody th{font-weight:700;color:var(--ink)}
 .definitions-table tbody tr.definition-row.alt{background:rgba(157,176,176,.09)}
-.definitions-table tbody tr.definition-group th{background:rgba(153,56,47,.10);color:var(--ink);font-weight:700;border-bottom:3px double var(--red);padding-top:14px;padding-bottom:10px}
+.definitions-table tbody tr.definition-group th{background:rgba(153,56,47,.10);color:var(--ink);font-weight:700;border-bottom:3px double var(--red);padding:0}
 .definitions-table tbody tr.definition-group[hidden]{display:none}
+.definition-group-toggle{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:13px 16px;text-align:left;background:transparent;color:var(--ink);font-weight:700}
+.definition-group-toggle:hover{background:rgba(157,176,176,.2)}
+.definition-group-toggle[aria-expanded=true]{background:rgba(157,176,176,.23)}
+.definition-group-toggle:focus-visible{outline-offset:-3px}
+.definition-chevron{display:inline-block;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-left:2px}
+.definition-group-toggle[aria-expanded=true] .definition-chevron{transform:rotate(45deg);margin-top:-3px}
+.definition-group-count{font-variant-numeric:tabular-nums;color:var(--faded);font-weight:400}
+.definitions-table.definitions-collapsed thead{display:none}
 .definitions-table .definition-details{font-size:15px}
 .definitions-table details{margin-top:6px}
 .definitions-table summary{cursor:pointer;color:var(--ink)}
@@ -102,8 +110,9 @@ body{padding:0}
 .definitions-table tbody{display:block;border-top:3px double var(--red)}
 .definitions-table tbody tr{display:block;padding:12px 8px;border-bottom:1px solid var(--blue)}
 .definitions-table tbody tr[hidden]{display:none}
-.definitions-table tbody tr.definition-group{padding:14px 8px 8px;border-bottom:3px double var(--red)}
+.definitions-table tbody tr.definition-group{padding:0;border-bottom:3px double var(--red)}
 .definitions-table tbody tr.definition-group th{font-size:1.15rem;margin:0}
+.definition-group-toggle{padding:12px 8px}
 .definitions-table th,.definitions-table td{display:block;width:auto;padding:0;border:0}
 .definitions-table tbody th{font-weight:700;font-size:18px;margin-bottom:4px}
 .definitions-table .definition-details{margin-top:8px;font-size:14px}

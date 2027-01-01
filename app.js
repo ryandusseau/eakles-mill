@@ -431,14 +431,20 @@ function definitionSearchText(g) {
   return [g.word, g.meaning, g.type, ...(g.match || []), g.status, ...(g.notes || [])].join(' ').toLowerCase();
 }
 function definitionRow(g) {
-  return `<tr role="row" class="definition-row" data-type="${esc(definitionType(g))}" data-search="${esc(definitionSearchText(g))}"><th scope="row" role="rowheader">${esc(g.word)}</th><td role="cell">${esc(g.meaning)}</td><td role="cell" class="definition-details"><span class="definition-mobile-label">Notes and sources</span><span class="soft">${esc(g.status)}.${sourceLinks(g)}</span>${glossaryNotes(g)}</td></tr>`;
+  return `<tr role="row" class="definition-row" data-type="${esc(definitionType(g))}" data-search="${esc(definitionSearchText(g))}" hidden><th scope="row" role="rowheader">${esc(g.word)}</th><td role="cell">${esc(g.meaning)}</td><td role="cell" class="definition-details"><span class="definition-mobile-label">Notes and sources</span><span class="soft">${esc(g.status)}.${sourceLinks(g)}</span>${glossaryNotes(g)}</td></tr>`;
+}
+function definitionGroupId(type) {
+  return 'definitions-group-' + slug(type);
 }
 function viewDefinitions() {
   const grouped = DEFINITION_TYPES.map(type => ({ type, items: L.glossary.filter(g => definitionType(g) === type) })).filter(g => g.items.length);
   const typeOptions = ['<option value="all">All types</option>', ...DEFINITION_TYPES.map(t => `<option value="${esc(t)}">${esc(t)}</option>`)].join('');
-  const body = grouped.map(group => `<tr role="row" class="definition-group" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3">${esc(group.type)}</th></tr>${group.items.map(definitionRow).join('')}`).join('');
+  const body = grouped.map(group => {
+    const id = definitionGroupId(group.type);
+    return `<tr role="row" class="definition-group" data-type="${esc(group.type)}"><th scope="rowgroup" role="rowheader" colspan="3"><button type="button" class="definition-group-toggle" aria-expanded="false" aria-controls="${id}"><span class="definition-chevron" aria-hidden="true"></span><span class="definition-group-title">${esc(group.type)}</span><span class="definition-group-count">${group.items.length}</span></button></th></tr>${group.items.map(definitionRow).join('')}`;
+  }).join('');
   main.innerHTML = `<h1>Definitions</h1><section class="definitions-list" aria-label="Definitions">
-<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><label class="definitions-type-label" for="definitionsType">Type</label><select id="definitionsType" aria-controls="definitionsTable">${typeOptions}</select><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div><table class="definitions-table" id="definitionsTable" role="table">
+<div class="definitions-search"><label for="definitionsSearch">Search definitions</label><div class="definitions-search-row"><input type="search" id="definitionsSearch" placeholder="Search terms or definitions" autocomplete="off" aria-controls="definitionsTable"><label class="definitions-type-label" for="definitionsType">Type</label><select id="definitionsType" aria-controls="definitionsTable">${typeOptions}</select><span id="definitionsCount" class="soft" role="status" aria-live="polite"></span></div></div><table class="definitions-table definitions-collapsed" id="definitionsTable" role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Term</th><th scope="col" role="columnheader">Definition</th><th scope="col" role="columnheader">Notes and sources</th></tr></thead>
 <tbody role="rowgroup">${body}</tbody>
 </table><p id="definitionsEmpty" class="definitions-empty" hidden>No definitions match your search or type. Try another word or type.</p></section>`;
@@ -449,20 +455,37 @@ function setupDefinitionsSearch() {
   const typeSelect = $('definitionsType');
   const rows = [...document.querySelectorAll('#definitionsTable tbody tr.definition-row')];
   const groups = [...document.querySelectorAll('#definitionsTable tbody tr.definition-group')];
-  function filter() {
+  const expanded = new Set();
+  function apply() {
     const query = input.value.trim().toLowerCase();
     const parts = query.split(/\s+/).filter(Boolean);
     const type = typeSelect.value;
-    let count = 0, shown = 0;
+    let count = 0, shown = 0, anyExpanded = false;
+    const matchesByType = new Map();
     rows.forEach(row => {
       const match = (type === 'all' || row.dataset.type === type) && parts.every(p => row.dataset.search.includes(p));
-      row.hidden = !match;
-      if (match) { row.classList.toggle('alt', shown % 2 === 1); shown++; count++; }
-      else row.classList.remove('alt');
+      row.dataset.match = match ? '1' : '0';
+      if (match) {
+        count++;
+        matchesByType.set(row.dataset.type, (matchesByType.get(row.dataset.type) || 0) + 1);
+      }
     });
     groups.forEach(group => {
-      group.hidden = !rows.some(row => row.dataset.type === group.dataset.type && !row.hidden);
+      const matches = matchesByType.get(group.dataset.type) || 0;
+      const open = matches > 0 && expanded.has(group.dataset.type);
+      group.hidden = matches === 0;
+      const toggle = group.querySelector('.definition-group-toggle');
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.querySelector('.definition-group-count').textContent = query || type !== 'all' ? matches : rows.filter(r => r.dataset.type === group.dataset.type).length;
+      if (open) anyExpanded = true;
     });
+    rows.forEach(row => {
+      const show = row.dataset.match === '1' && expanded.has(row.dataset.type);
+      row.hidden = !show;
+      if (show) { row.classList.toggle('alt', shown % 2 === 1); shown++; }
+      else row.classList.remove('alt');
+    });
+    $('definitionsTable').classList.toggle('definitions-collapsed', !anyExpanded);
     $('definitionsEmpty').hidden = count !== 0;
     $('definitionsTable').hidden = count === 0;
     const filtered = query || type !== 'all';
@@ -470,9 +493,20 @@ function setupDefinitionsSearch() {
       ? count + ' of ' + rows.length + (rows.length === 1 ? ' definition' : ' definitions')
       : rows.length + ' definitions';
   }
-  input.addEventListener('input', filter);
-  typeSelect.addEventListener('change', filter);
-  filter();
+  groups.forEach(group => {
+    group.querySelector('.definition-group-toggle').addEventListener('click', () => {
+      const type = group.dataset.type;
+      if (expanded.has(type)) expanded.delete(type);
+      else expanded.add(type);
+      apply();
+    });
+  });
+  input.addEventListener('input', apply);
+  typeSelect.addEventListener('change', () => {
+    if (typeSelect.value !== 'all') expanded.add(typeSelect.value);
+    apply();
+  });
+  apply();
 }
 let worldState = { query: '', year: 'all', sort: 'oldest', page: 1 };
 let returnToWorld = null;
