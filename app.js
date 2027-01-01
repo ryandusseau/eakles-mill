@@ -459,6 +459,7 @@ function setupDefinitionsSearch() {
   const groups = [...document.querySelectorAll('#definitionsTable tbody tr.definition-group')];
   const expanded = new Set();
   let type = 'all';
+  let searching = false;
   function apply() {
     const query = input.value.trim().toLowerCase();
     const parts = query.split(/\s+/).filter(Boolean);
@@ -472,6 +473,14 @@ function setupDefinitionsSearch() {
         matchesByType.set(row.dataset.type, (matchesByType.get(row.dataset.type) || 0) + 1);
       }
     });
+    if (query) {
+      searching = true;
+      expanded.clear();
+      matchesByType.forEach((_, matchedType) => expanded.add(matchedType));
+    } else if (searching) {
+      searching = false;
+      expanded.clear();
+    }
     chips.forEach(chip => chip.setAttribute('aria-pressed', String(chip.dataset.type === type)));
     groups.forEach(group => {
       const matches = matchesByType.get(group.dataset.type) || 0;
