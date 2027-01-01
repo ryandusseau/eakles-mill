@@ -137,6 +137,33 @@ body{padding:0}
 #definitionsEmpty[hidden]{display:none}
 @media(max-width:760px){#definitionsSearch,.people-page #q,.finds-page #findsSearch,.finds-page #worldSearch{max-width:none}}
 .definitions-list{margin-top:8px}
+
+/* Glossary-style Definitions */
+.definitions-tabs{display:flex;flex-wrap:wrap;gap:2px 4px;border-bottom:3px double var(--red);margin:14px 0 18px;padding:0 0 6px}
+.definitions-tabs a{text-decoration:none;padding:4px 8px;border-bottom:2px solid transparent;border-radius:3px;white-space:nowrap}
+.definitions-tabs a span{color:var(--faded);font-variant-numeric:tabular-nums;font-size:.92em}
+.definitions-tabs a:hover,.definitions-tabs a:focus-visible{background:rgba(153,56,47,.12);color:var(--red)}
+.definitions-tabs a[aria-current]{border-color:var(--ink);font-weight:700}
+.definitions-tabs a[aria-current] span{color:var(--ink)}
+.definitions-glossary{columns:2;column-gap:40px;margin:0 0 18px}
+.definitions-glossary[hidden]{display:none!important}
+.definition-letter{break-after:avoid;break-inside:avoid;margin:14px 0 6px;padding-bottom:2px;border-bottom:1px solid var(--blue);color:var(--red);font-size:15px;font-weight:700;letter-spacing:.08em}
+.definition-letter:first-child{margin-top:0}
+.definition-item{break-inside:avoid;margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid rgba(157,176,176,.55)}
+.definition-item[hidden],.definition-letter[hidden]{display:none}
+.definition-item dt{font-weight:700;font-size:18px;line-height:1.3;margin:0 0 4px}
+.definition-item dd{margin:0}
+.definition-item dd p{margin:0 0 6px;max-width:none}
+.definition-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--blue);border-radius:3px;color:var(--faded);font-size:12px;font-weight:400;vertical-align:middle}
+.definition-meta{color:var(--faded);font-size:14px}
+.definitions-glossary details{margin-top:4px}
+.definitions-glossary summary{cursor:pointer;color:var(--ink)}
+.definitions-glossary details p{font-size:14px;color:var(--faded);margin:6px 0 0}
+@media(max-width:760px){
+.definitions-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+.definitions-glossary{columns:1}
+.definition-item dt{font-size:17px}
+}
 .reading-guide{width:100%;max-width:740px;margin:48px auto 0;padding-top:32px;border-top:3px double var(--red)}
 .reading-guide>h2{margin-top:0;text-align:center}
 .reading-guide>h3{max-width:68ch;margin:28px auto 8px;text-align:left}
