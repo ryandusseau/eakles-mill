@@ -934,7 +934,7 @@ function viewTotals() {
 
 // ---------- home and routing ----------
 function viewHome() {
-  main.innerHTML = `<div class="home-page"><h1>A digital archive of Eakles Mill's historical ledgers</h1>
+  main.innerHTML = `<div class="home-page"><h1>A digital archive of Eakle's Mill's historical ledgers</h1>
 <div class="intro-image"><img src="img/eakles-mill-1910.jpg" alt="Eakles Mills, Maryland, August 1910. A historic view of the mill and surrounding buildings. Photograph published by E. C. Wyand."><p class="caption">Eakles Mills, Maryland, August 1910. Photograph published by E. C. Wyand.</p></div>
 <p>Eakle's Mill was a flour mill on Little Antietam Creek in Washington County, Maryland, southwest of Hagerstown and near Sharpsburg, Keedysville, and Rohrersville. The mill was more than its gristmill. The store, post office, and railroad station provided everyday services and made the locality a point of contact between rural households and the wider region. Its account books recorded every transaction: customers buying flour, farmers bringing wheat, workers earning wages, and goods moving in and out.</p>
 <p>Alongside his commercial activities, Martin Eakle served as a Washington County commissioner from 1853 to 1855 and in the Maryland House of Delegates from 1860 to 1861. His son Washington Eakle (1846-1904) was associated with the general store and served as postmaster and railroad station agent, continuing the family's role in local commerce and communication.</p>
@@ -953,7 +953,7 @@ function route() {
   const tab = { page: 'pages', person: 'people', words: 'definitions' }[name] || name;
   document.querySelectorAll('nav[aria-label=Main] a').forEach(x => x.getAttribute('href') === '#/' + tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   scrollTo(0, 0); (ROUTES[name] || viewMissing)(a, b);
-  const h = main.querySelector('h1'); document.title = (name && h ? h.innerText.replace(/\s+/g, ' ') + ' | ' : '') + 'Eakles Mill';
+  const h = main.querySelector('h1'); document.title = (name && h ? h.innerText.replace(/\s+/g, ' ') + ' | ' : '') + 'Eakle\'s Mill';
   if (started && !b) main.focus({ preventScroll: true }); started = true;
 }
 addEventListener('hashchange', route); // the first route runs at the end of viewer.js
