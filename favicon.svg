@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Eakles Mill">
+  <rect width="64" height="64" fill="#ebe4cf"/>
+  <rect x="2.5" y="2.5" width="59" height="59" fill="none" stroke="#4a3228" stroke-width="3"/>
+  <rect x="7" y="7" width="50" height="50" fill="none" stroke="#99382f" stroke-width="1.5"/>
+  <path d="M12 18.5h40M12 45.5h40" stroke="#99382f" stroke-width="1.25"/>
+  <text x="32" y="30" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#2a1d15">Eakles</text>
+  <text x="32" y="43" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#2a1d15">Mill</text>
+</svg>
