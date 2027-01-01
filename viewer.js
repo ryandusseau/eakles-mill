@@ -76,7 +76,7 @@ function viewerShell(book) {
 '<input data-need id="scrub" type="range" min="0" value="0" aria-label="Go to page">' +
 '<button data-need id="next" class="arrow" title="Next page" aria-label="Next page">›</button>' +
 '<button data-need id="last" class="arrow" title="Last page" aria-label="Skip to back of book">»</button>' +
-'<form data-need id="goto" style="white-space:nowrap"><label>Page <input id="pageInput" type="number" min="0" step="1" value="0" aria-label="Page number"></label> <span id="total"></span></form>' +
+'<form data-need id="goto" class="page-picker" style="white-space:nowrap"><label for="pageInput">Page</label> <input id="pageInput" type="text" value="" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pageList" aria-label="Page number or label" autocomplete="off" spellcheck="false"> <span id="total"></span><div id="pageList" class="page-list" role="listbox" aria-label="Pages" hidden></div></form>' +
 '<details class="jump" data-need id="contents"><summary>Contents ▴</summary><div class="menu" id="menu"></div></details>' +
 '<button id="closeBook" hidden>Close book</button>' +
 '</nav>' +
@@ -576,10 +576,8 @@ function update() {
   $('first').disabled = $('prev').disabled = V.current === 0;
   $('last').disabled = $('next').disabled = V.current >= n - 1;
   const item = V.vb.list[V.current];
-  const folio = item && !item.endpaper ? folioOf(item) : null;
   $('scrub').value = V.current;
-  $('pageInput').value = folio == null ? '' : String(folio);
-  $('pageInput').placeholder = folio == null ? spreadMark(item) : '';
+  if (!pickerOpen()) $('pageInput').value = item ? spreadMark(item) : '';
   $('total').textContent = 'of ' + V.vb.lastFolio;
   fitViewer();
   $('menu').querySelectorAll('button[data-i]').forEach(b => b.classList.toggle('current', V.opened && +b.dataset.i === V.current));
@@ -665,6 +663,97 @@ function go(i, keepWant) {
 const vnext = () => { if (!V) return; V.opened ? go(V.current + 1) : openAt(V.vb.list.findIndex(p => p.endpaper), true); };
 const vprev = () => { if (V && V.opened) go(V.current - 1); };
 
+function pickerOpen() {
+  const list = $('pageList');
+  return !!(list && !list.hidden);
+}
+function pageChoices() {
+  return V.vb.list.map((item, i) => {
+    const mark = spreadMark(item);
+    const note = item.endpaper ? '' : (monthName(item.month) || '');
+    const label = item.endpaper ? (item.label || 'Endpaper') : pageLabel(item);
+    return { i, mark, note, words: [mark, label, note, item.endpaper ? 'endpaper' : ''].join(' ').toLowerCase() };
+  });
+}
+function filteredChoices(query) {
+  const q = String(query || '').trim().toLowerCase();
+  const all = pageChoices();
+  if (!q) return all;
+  return all.filter(c => c.words.includes(q) || c.mark.toLowerCase().startsWith(q));
+}
+function bestChoice(query, choices) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!choices.length) return null;
+  if (!q) return choices.find(c => c.i === V.current) || choices[0];
+  return choices.find(c => c.mark.toLowerCase() === q)
+    || choices.find(c => c.mark.toLowerCase().startsWith(q))
+    || choices[0];
+}
+function placePicker() {
+  const list = $('pageList'), input = $('pageInput');
+  if (!list || list.hidden || !input) return;
+  const box = input.getBoundingClientRect();
+  const space = Math.max(120, box.top - 12);
+  list.style.maxHeight = Math.min(360, space) + 'px';
+  list.style.left = 'auto';
+  list.style.right = '0';
+  const rect = list.getBoundingClientRect();
+  if (rect.left < 8) {
+    list.style.left = '0';
+    list.style.right = 'auto';
+  }
+  if (list.getBoundingClientRect().right > window.innerWidth - 8) {
+    list.style.left = 'auto';
+    list.style.right = '0';
+  }
+}
+function renderPicker(scrollCurrent) {
+  const list = $('pageList'), input = $('pageInput');
+  if (!list || !input || !V) return;
+  const query = V.pickerQuery;
+  const choices = filteredChoices(query == null ? '' : query);
+  V.pickerChoices = choices;
+  if (V.pickerActive == null || V.pickerActive >= choices.length) {
+    const at = choices.findIndex(c => c.i === V.current);
+    V.pickerActive = at >= 0 ? at : 0;
+  }
+  if (!choices.length) {
+    list.innerHTML = '<div class="page-list-empty">No matching pages</div>';
+    input.removeAttribute('aria-activedescendant');
+  } else {
+    list.innerHTML = choices.map((c, n) => '<div class="page-option' + (c.i === V.current ? ' current' : '') + (n === V.pickerActive ? ' active' : '') + '" role="option" id="pageOpt' + c.i + '" data-i="' + c.i + '" aria-selected="' + (c.i === V.current ? 'true' : 'false') + '"><span>' + esc(c.mark) + '</span><span>' + esc(c.note) + '</span></div>').join('');
+    input.setAttribute('aria-activedescendant', 'pageOpt' + choices[V.pickerActive].i);
+  }
+  placePicker();
+  const focus = list.querySelector(scrollCurrent ? '.current' : '.active') || list.querySelector('.active');
+  if (focus) focus.scrollIntoView({ block: 'nearest' });
+}
+function openPicker() {
+  if (!V || !V.opened || !$('pageList')) return;
+  V.pickerQuery = null;
+  V.pickerActive = null;
+  $('pageList').hidden = false;
+  $('pageInput').setAttribute('aria-expanded', 'true');
+  $('pageInput').value = spreadMark(V.vb.list[V.current]);
+  renderPicker(true);
+}
+function closePicker(restore) {
+  const list = $('pageList'), input = $('pageInput');
+  if (list) list.hidden = true;
+  if (input) {
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    if (restore && V && V.vb) input.value = spreadMark(V.vb.list[V.current]);
+  }
+  if (V) { V.pickerQuery = null; V.pickerActive = null; V.pickerChoices = null; }
+}
+function choosePage(i) {
+  closePicker(false);
+  if (!V) return;
+  if (!V.opened) openAt(i, true);
+  else go(i);
+  if ($('pageInput')) $('pageInput').value = spreadMark(V.vb.list[V.current]);
+}
 function buildMenu() {
   const menu = $('menu');
   const add = (title, items) => {
@@ -811,20 +900,47 @@ function setupViewer() {
   $('last').onclick = () => go(V.vb.list.length - 1);
   $('scrub').min = 0;
   $('scrub').max = V.vb.list.length - 1;
-  $('pageInput').min = 1;
-  $('pageInput').max = V.vb.lastFolio;
   $('total').textContent = 'of ' + V.vb.lastFolio;
   $('scrub').addEventListener('change', e => go(+e.target.value));
   $('goto').addEventListener('submit', e => {
     e.preventDefault();
-    const v = +$('pageInput').value;
-    if (Number.isFinite(v) && v >= 1) {
-      const at = V.vb.list.findIndex(item => !item.endpaper && folioOf(item) === v);
-      if (at >= 0) go(at);
-    }
-    $('pageInput').blur();
+    const choices = V.pickerChoices || filteredChoices($('pageInput').value);
+    const active = pickerOpen() && V.pickerActive != null ? choices[V.pickerActive] : null;
+    const typed = V.pickerQuery == null ? '' : $('pageInput').value;
+    const choice = (typed.trim() ? bestChoice(typed, filteredChoices(typed)) : null) || active;
+    if (choice) choosePage(choice.i);
+    else closePicker(true);
   });
-  $('pageInput').addEventListener('change', () => $('goto').requestSubmit());
+  $('pageInput').addEventListener('focus', () => openPicker());
+  $('pageInput').addEventListener('click', () => { if (!pickerOpen()) openPicker(); });
+  $('pageInput').addEventListener('input', () => {
+    if (!pickerOpen()) openPicker();
+    V.pickerQuery = $('pageInput').value;
+    V.pickerActive = 0;
+    renderPicker(false);
+  });
+  $('pageInput').addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!pickerOpen()) openPicker();
+      const n = (V.pickerChoices || []).length;
+      if (!n) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      V.pickerActive = Math.max(0, Math.min(n - 1, (V.pickerActive == null ? 0 : V.pickerActive) + step));
+      renderPicker(false);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      $('goto').requestSubmit();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePicker(true);
+    }
+  });
+  $('pageList').addEventListener('mousedown', e => e.preventDefault());
+  $('pageList').addEventListener('click', e => {
+    const opt = e.target.closest('[data-i]');
+    if (opt) choosePage(+opt.dataset.i);
+  });
 
   let start = null, swiped = false;
   book.addEventListener('pointerdown', e => { start = { x: e.clientX, y: e.clientY }; swiped = false; });
@@ -964,12 +1080,17 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     go(e.key === 'Home' ? 0 : V.vb.list.length - 1);
   }
-  if (e.key === 'Escape') $('contents').removeAttribute('open');
+  if (e.key === 'Escape') {
+    if (pickerOpen()) { e.preventDefault(); closePicker(true); }
+    $('contents').removeAttribute('open');
+  }
 }, true);
 document.addEventListener('click', e => {
   if (!viewerActive()) return;
   const c = $('contents');
   if (c && !c.contains(e.target)) c.removeAttribute('open');
+  const picker = $('goto');
+  if (pickerOpen() && picker && !picker.contains(e.target)) closePicker(true);
 });
 
 route();
